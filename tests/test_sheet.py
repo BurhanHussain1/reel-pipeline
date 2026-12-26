@@ -133,3 +133,15 @@ def test_the_approve_page_shows_the_hashed_image_and_approves_it(service: Servic
     assert client.post(f"/api/projects/{P}/approve", content=body).status_code == 403  # no token: an agent
     r = client.post(f"/api/projects/{P}/approve", content=body, headers=PAGE)
     assert r.status_code == 200 and r.json()["hash"] == h
+
+
+def test_a_delegated_approve_of_a_sheet_is_refused_and_on_the_record(service: Service) -> None:
+    from studio_api.delegation import grant
+
+    service.request_approval(P, "agent", "mcp")
+    grant(service.root, 1)  # even under a live grant, a sheet is a person's
+    with pytest.raises(StudioError, match="person only"):
+        service.approve(P, service.get_sheet(P).hash, "", "agent", "mcp", "approve_delegated")
+    last = service.store.events(P)[-1]
+    assert (last.command, last.accepted) == ("approve_delegated", False)
+    assert service.store.state(P) == ProjectState.IN_REVIEW
