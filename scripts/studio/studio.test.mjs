@@ -3229,6 +3229,7 @@ test("compose reads the same example files on every clone unless local ones are 
     "duolingo.json",
     "spacefs-metaphor-v2.json",
     "bugfix-reel.json",
+    "generated-1.json",
   ];
   assert.deepEqual(exampleFiles(files, false), [
     "bugfix-reel.json",
@@ -3237,6 +3238,7 @@ test("compose reads the same example files on every clone unless local ones are 
   assert.deepEqual(exampleFiles(files, true), [
     "acme-gold.json",
     "duolingo.json",
+    "x.local.json",
     "bugfix-reel.json",
     "product-launch.json",
   ]);

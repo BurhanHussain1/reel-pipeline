@@ -249,6 +249,8 @@ your card.
 | Mac with an Intel chip | the setup below won't work: PyTorch 2.6 has no version for it | none | use the mini-studio |
 
 - **Using a smaller writer.** Download it, then set `STUDIO_MODEL` in the same terminal before `doctor` and `start`.
+- **Your own example scripts.** Compose reads only the shared `examples/*.json` by default, so every clone gets the
+  same scene defaults. Set `STUDIO_LOCAL_EXAMPLES=1` to read your `examples/*.local.json` (and a `*-gold.json`) first.
   Smaller writers make weaker storyboards, so check every line.
   ```bash
   ollama pull qwen3.5:4b

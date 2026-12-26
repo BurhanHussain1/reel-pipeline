@@ -46,6 +46,7 @@ const LOCAL_FIRST = ["spacefs.json", "supermemory.json", "duolingo.json"];
 const isLocal = (f) =>
   f.endsWith("-gold.json") ||
   f.endsWith(".local.json") ||
+  f.startsWith("generated-") || // new-video.mjs output, made on this machine
   LOCAL_FIRST.includes(f);
 
 /** Example files in the order they're read: the first example of each scene type wins. */
@@ -59,7 +60,13 @@ export function exampleFiles(
     .sort();
   if (!local) return shared;
   const gold = files.filter((f) => f.endsWith("-gold.json")).sort();
-  return [...gold, ...LOCAL_FIRST.filter((f) => files.includes(f)), ...shared];
+  const mine = files.filter((f) => f.endsWith(".local.json")).sort();
+  return [
+    ...gold,
+    ...LOCAL_FIRST.filter((f) => files.includes(f)),
+    ...mine,
+    ...shared,
+  ];
 }
 
 /** One example scene per type: the example scripts, then scene-examples.json for new scenes. */
