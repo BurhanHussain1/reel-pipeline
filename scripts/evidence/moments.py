@@ -153,7 +153,10 @@ def changed_box(before: list[dict], after: list[dict]) -> list[float] | None:
         digits, letters = (lambda t: re.sub(r"\D", "", key(t))), (lambda t: re.sub(r"\d", "", key(t)))
         return near and digits(a) == digits(b) and difflib.SequenceMatcher(None, letters(a), letters(b)).ratio() >= 0.8
 
-    new = [t["box"] for t in after if len(key(t)) > 1 and not any(same(t, b) for b in before)]
+    if not before:  # no text read before the peak: everything would look new, so nothing is known
+        return None
+    # one character is OCR noise ("O"), unless it is a digit (a score of 6)
+    new = [t["box"] for t in after if (len(key(t)) > 1 or key(t).isdigit()) and not any(same(t, b) for b in before)]
     if not new:
         return None
     x, y = min(b[0] for b in new), min(b[1] for b in new)
@@ -276,7 +279,9 @@ def merge_moments(items: list[dict], found: list[dict], file: str) -> tuple[list
         else:
             missed.append(item.get("id", "?"))
     # Unpicked items stay the same object, so a caller can tell the picked ones by identity.
-    return [{**i, **picks[id(i)]} if id(i) in picks else i for i in items], missed
+    # A re-merge drops the old peak's fields first, so a box the new peak lacks isn't left behind.
+    fresh = [{**{k: v for k, v in i.items() if k not in MERGED}, **picks[id(i)]} if id(i) in picks else i for i in items]
+    return fresh, missed
 
 
 def check() -> None:
@@ -328,6 +333,9 @@ def check() -> None:
            {"text": "BATTERS A.LEE 65*\uff0832)", "box": [0.2, 0.301, 0.5, 0.02]}, {"text": "O", "box": [0, 0, 0.1, 0.1]}]
     assert changed_box(was, now) == [0.4, 0.4, 0.2, 0.02], changed_box(was, now)
     assert changed_box(was, was) is None
+    assert changed_box([], now) is None, "nothing read before the peak: no box"
+    six = [{"text": "6", "box": [0.7, 0.7, 0.05, 0.05]}]
+    assert changed_box(was, was + six) == [0.7, 0.7, 0.05, 0.05], "a one-digit score is a change"
     scored = [{"text": "Lumic 169/5", "box": [0.2, 0.1, 0.2, 0.03]}, *was[1:]]  # a score changes in a labelled line
     assert changed_box(was, scored) == [0.2, 0.1, 0.2, 0.03], changed_box(was, scored)
     # Overs stay one number: '18.4' must not read as 18 and 4.
@@ -348,6 +356,9 @@ def check() -> None:
     assert merged[0] == {**hand[0], "end": 28.9, "peak": 25.9, "peak_strength": 0.9,
                          "numbers_at": [{"text": "9"}], "text_at": [{"text": "SIX"}]}, merged[0]
     assert merged[1] is hand[1] and merged[4] is hand[4] and missed == ["A"], (merged, missed)
+    stale = [{**hand[2], "peak": 1.0, "result_at": [0, 0, 1, 1], "action_at": [0, 0, 1, 1]}]
+    again, _ = merge_moments(stale, found, "a.mp4")
+    assert "result_at" not in again[0] and "action_at" not in again[0] and again[0]["peak"] == 16.4, again
     # An item with no id and a null start: missed as "?", left as the same object (main logs only changed ones).
     odd = [{"file": "a.mp4", "startAtSec": None}, {"file": "a.mp4", "startAtSec": 9}]
     merged, missed = merge_moments(odd, [{"peak": 5, "end": 8, "peak_strength": 0.5}], "a.mp4")
