@@ -517,7 +517,7 @@ minutes. The run was stopped once to keep the GPU under 88 °C, so the last case
 Each run keeps the storyboards it scored.
 
 Latest (2026-12-26, same laptop): **`qwen3.5:9b` passes 5 of 6**; `docklet` passed this time, and `stackhound`
-fails on citations. `gemma4:12b` passed 4 of 6 and crashed Ollama on 7 of its 13 tries, so qwen stays the default:
+fails on citations. `gemma4:12b` passed 4 of 6 and crashed Ollama on 8 of its 12 tries, so qwen stays the default:
 [comparison](./evals/results/2026-12-27-writer-comparison.md).
 
 ---

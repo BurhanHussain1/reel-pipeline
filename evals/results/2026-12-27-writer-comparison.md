@@ -16,7 +16,7 @@ the night; none of the changes in between touch the draft prompt or the writer).
 | **passing** | **5 of 6** | | **4 of 6** | |
 
 **gemma4:12b crashes:** the Ollama runner exits while loading the model (`0xc0000409`, "CUDA error: shared object
-initialization failed") in 7 of its 13 tries: every try on docklet and stackhound, also from an idle, cool GPU with
+initialization failed") in 8 of its 12 tries: every try on docklet and stackhound, also from an idle, cool GPU with
 7 GB RAM free, and the first try on fernly and lumawatt (those two passed on a rerun). Ollama's own log showed low
 RAM during some of the early tries, while other builds ran.
 
