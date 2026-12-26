@@ -10,7 +10,12 @@ import path from "node:path";
 import readline from "node:readline/promises";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { doctor, findComfy, nodeSupported } from "./studio/doctor.mjs";
+import {
+  doctor,
+  findComfy,
+  nodeSupported,
+  VOICE_IMPORTS,
+} from "./studio/doctor.mjs";
 import { FLUX_FILES, LTX_FILES, writerFor } from "./studio/models.mjs";
 import { EMBED_MODEL, MODEL } from "./studio/config.mjs";
 import { ROOT } from "./studio/project.mjs";
@@ -200,7 +205,7 @@ async function main() {
 
   // Python 3.11 venv for voice, audio and QA; uv brings its own Python, so none needs to be installed first.
   if (!fs.existsSync(PY)) run("uv", ["venv", "--python", "3.11", ".venv"]);
-  const voiceOk = has(PY, ["-c", "import kokoro, librosa, torch"]);
+  const voiceOk = has(PY, ["-c", `import ${VOICE_IMPORTS}`]);
   if (voiceOk) console.log("✓ voice and audio packages");
   else if (
     await ask(

@@ -61,6 +61,10 @@ function firstExisting(paths) {
 }
 
 /** The range in package.json "engines": 22.18 or newer in the 22 line, or 24 and up. */
+/** The voice and audio stack, checked by doctor and by setup (which installs it when any is missing). */
+export const VOICE_IMPORTS =
+  "kokoro, librosa, soundfile, numpy, scipy, PIL, pyloudnorm, torch";
+
 export function nodeSupported(version) {
   const [major, minor] = version.split(".").map(Number);
   return major >= 24 || (major === 22 && minor >= 18);
@@ -206,14 +210,12 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
     "Python venv (.venv)",
     venv,
     venv ? PY : "missing",
-    WIN
-      ? "py -3.11 -m venv .venv, install PyTorch first, then .venv/Scripts/python -m pip install -r requirements.txt (README.md, Prerequisites)"
-      : "python3.11 -m venv .venv, install PyTorch first, then .venv/bin/python -m pip install -r requirements.txt (README.md, Prerequisites)",
+    "npm run setup (it makes the venv and asks before the voice packages), or README.md, Prerequisites",
   );
   if (venv) {
     const mods = run(PY, [
       "-c",
-      "import kokoro, librosa, soundfile, numpy, scipy, PIL, pyloudnorm, torch; print(torch.__version__, torch.cuda.is_available())",
+      `import ${VOICE_IMPORTS}; print(torch.__version__, torch.cuda.is_available())`,
     ]);
     add(
       "required",
@@ -222,7 +224,8 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
       mods.ok
         ? `torch ${mods.out.split("\n").pop()}`
         : mods.out.split("\n").pop().slice(0, 90),
-      ".venv python -m pip install -r requirements.txt",
+      // setup's uv venv has no pip, so the fix goes through setup (it installs PyTorch first, then the rest)
+      "npm run setup and answer yes to the voice packages (or README.md, Prerequisites)",
     );
   }
 
@@ -345,7 +348,7 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
       "yt-dlp (reference links)",
       yt.ok,
       yt.ok ? yt.out : "missing in .venv",
-      ".venv python -m pip install yt-dlp; or pass a local video file as --reference",
+      "uv pip install --python .venv yt-dlp; or pass a local video file as --reference",
     );
   }
   // Whisper lives in its own venv so its pins can't break the voice stack's transformers/tokenizers.

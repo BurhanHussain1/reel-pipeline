@@ -3039,3 +3039,29 @@ test("the brand kit keeps a logo already in its folder instead of drawing the in
     "the hand-made mark is never deleted",
   );
 });
+
+// ---- the writer leaves the GPU before the build ----
+import { unloadModels } from "./ollama.mjs";
+
+test("unloadModels asks Ollama to drop every loaded model, and is quiet when Ollama is down", async () => {
+  const real = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = async (url, init) => {
+    sent.push([String(url), init?.body]);
+    return { json: async () => ({ models: [{ name: "qwen3.5:9b" }] }) };
+  };
+  try {
+    assert.deepEqual(await unloadModels(), ["qwen3.5:9b"]);
+    assert.match(sent[1][0], /\/api\/generate$/);
+    assert.deepEqual(JSON.parse(sent[1][1]), {
+      model: "qwen3.5:9b",
+      keep_alive: 0,
+    });
+    globalThis.fetch = async () => {
+      throw new Error("ECONNREFUSED");
+    };
+    assert.deepEqual(await unloadModels(), []);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
