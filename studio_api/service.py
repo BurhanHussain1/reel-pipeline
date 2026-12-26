@@ -502,13 +502,14 @@ class Service:
         aspect: str | None = None,
     ) -> ProjectSummary:
         """Make an empty project (no model runs): the product's page and/or facts, the idea and the format."""
-        if product_url and not re.fullmatch(r"https?://\S+", product_url):
+        product_url = product_url.strip()
+        if product_url and not re.fullmatch(r"https?://\S+", product_url, re.IGNORECASE):
             raise StudioError("INVALID", 400, "product_url must start with http:// or https://")
         if not (product_url or info.strip()):
             raise StudioError("INVALID", 400, "give product_url or info (the product's facts)")
-        if any(v.startswith("--") for v in (info, idea)):
-            raise StudioError("INVALID", 400, "info and idea can't start with --")
-        if name and not SLUG.fullmatch(name):
+        # the CLI reads a value starting with "--" as a flag; a leading space keeps it text ("--- Pricing")
+        info, idea = (" " + v if v.startswith("--") else v for v in (info, idea))
+        if name and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
             raise StudioError("INVALID", 400, "name must be lowercase letters, digits and dashes")
         if aspect not in (None, "16:9", "9:16", "1:1"):
             raise StudioError("INVALID", 400, "aspect must be 16:9, 9:16 or 1:1")
@@ -544,16 +545,28 @@ class Service:
                 )
             marker.write_text("draft", "utf8")
         failed: StudioError | None = None
+        sb_hash: str | None = None
         try:
-            for args in (["research", slug], ["draft", slug, *(["--look", look] if look else [])]):
-                r = self._node(args)
+            r = self._node(["research", slug])
+            if r.returncode:
+                failed = StudioError("STAGE_FAILED", 500, "research failed", (r.stdout + r.stderr)[-2000:])
+            else:
+                self._node(
+                    ["brand", slug]
+                )  # best effort, as start does: the logo and colours the draft reads
+                marker.touch()  # each stage gets its own STAGE_TIMEOUT before the marker looks stale
+                r = self._node(["draft", slug, *(["--look", look] if look else [])])
                 if r.returncode:
-                    failed = StudioError(
-                        "STAGE_FAILED", 500, f"{args[0]} failed", (r.stdout + r.stderr)[-2000:]
+                    failed = StudioError("STAGE_FAILED", 500, "draft failed", (r.stdout + r.stderr)[-2000:])
+            # a storyboard the draft wrote is on the record, even if a step failed or it does not validate
+            if path.exists():
+                try:
+                    sb_hash = storyboard_hash(load(Storyboard, path))
+                except ValueError as e:
+                    self.store.apply(slug, "edit_draft", actor, surface, {"stage": "draft", "hash": None})
+                    failed = failed or StudioError(
+                        "STAGE_FAILED", 500, "draft left a storyboard that does not validate", str(e)[-2000:]
                     )
-                    break
-            # a storyboard the draft wrote is on the record, even if a later step failed
-            sb_hash = storyboard_hash(load(Storyboard, path)) if path.exists() else None
         finally:
             marker.unlink(missing_ok=True)
         if sb_hash:

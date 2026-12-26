@@ -31,6 +31,8 @@ if (a[0] === "new") {{
 }} else if (a[0] === "research") {{
   if (process.env.FAKE_NO_RESEARCH) {{ console.error("page unreachable"); process.exit(5); }}
   fs.mkdirSync(path.join(root, a[1], "research"), {{ recursive: true }});
+}} else if (a[0] === "brand") {{
+  fs.writeFileSync(path.join(root, a[1], "brand.done"), "");
 }} else if (a[0] === "draft") {{
   fs.copyFileSync({json.dumps(str(FIXTURE))}, path.join(root, a[1], "storyboard.json"));
 }} else process.exit(9);
@@ -65,10 +67,13 @@ def test_an_agent_creates_and_drafts_a_project_on_the_record(service: Service) -
         return made.structured_content, drafted.structured_content
 
     made, drafted = run(service, steps)
+    assert (service.root / "tally" / "brand.done").exists(), (
+        "the brand kit runs before the draft, as in start"
+    )
     assert made["slug"] == "tally" and drafted["state"] == ProjectState.DRAFTING
     log = [(e.command, e.actor, e.payload.get("stage")) for e in service.store.events("tally")]
     assert log == [("edit_draft", "agent", "create"), ("edit_draft", "agent", "draft")]
-    assert log[-1] and service.store.events("tally")[-1].payload["hash"] == drafted["hash"]
+    assert service.store.events("tally")[-1].payload["hash"] == drafted["hash"]
 
 
 def test_bad_input_and_a_second_draft_are_refused(service: Service) -> None:
@@ -76,8 +81,8 @@ def test_bad_input_and_a_second_draft_are_refused(service: Service) -> None:
         service.create_project("", " ", "", "agent", "mcp")
     with pytest.raises(Exception, match="http"):
         service.create_project("file:///etc/passwd", "", "", "agent", "mcp")
-    with pytest.raises(Exception, match="start with --"):
-        service.create_project("", "--name evil", "", "agent", "mcp")
+    with pytest.raises(Exception, match="name must be"):
+        service.create_project("", "facts", "", "agent", "mcp", name="My_App")
     with pytest.raises(Exception, match="6 to 180"):
         service.create_project("", "facts", "", "agent", "mcp", seconds=500)
     service.create_project("", "facts", "", "agent", "mcp", name="tally")
@@ -101,3 +106,10 @@ def test_a_failed_research_leaves_no_storyboard_and_frees_the_project(
     assert not (folder / "storyboard.json").exists() and not (folder / ".stage-running").exists()
     monkeypatch.delenv("FAKE_NO_RESEARCH")
     assert service.draft("tally", "agent", "mcp").hash  # retried once the page answers
+
+
+def test_flag_like_facts_and_a_capital_url_are_accepted(service: Service) -> None:
+    made = service.create_project(
+        " HTTPS://Acme.example ", "--- Pricing ---", "", "agent", "mcp", name="acme"
+    )
+    assert made.slug == "acme"
