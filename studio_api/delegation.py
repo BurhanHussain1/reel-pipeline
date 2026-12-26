@@ -25,6 +25,7 @@ from pydantic import JsonValue
 
 GRANT = "delegation.json"  # in the projects folder (out/projects/), never published
 MAX_HOURS = 24
+MIN_HOURS = 1 / 60
 
 
 def _now() -> datetime:
@@ -32,8 +33,8 @@ def _now() -> datetime:
 
 
 def grant(root: Path, hours: float, note: str = "") -> dict[str, JsonValue]:
-    if not 0 < hours <= MAX_HOURS:
-        raise ValueError(f"--hours must be more than 0 and at most {MAX_HOURS}")
+    if not MIN_HOURS <= hours <= MAX_HOURS:  # under a minute, the grant could expire as it is written
+        raise ValueError(f"--hours must be from {MIN_HOURS * 60:.0f} minute to {MAX_HOURS} hours")
     data: dict[str, JsonValue] = {
         "granted_at": _now().isoformat(timespec="seconds"),
         "expires_at": (_now() + timedelta(hours=hours)).isoformat(timespec="seconds"),
@@ -80,8 +81,8 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     root = projects_dir()
     if args.cmd == "grant":
-        if not 0 < args.hours <= MAX_HOURS:
-            print(f"--hours must be more than 0 and at most {MAX_HOURS}", file=sys.stderr)
+        if not MIN_HOURS <= args.hours <= MAX_HOURS:
+            print(f"--hours must be from 1 minute ({MIN_HOURS:.3f}) to {MAX_HOURS}", file=sys.stderr)
             return 2
         # A person grants it, typing in their own terminal: an agent's shell has no terminal to type in.
         try:

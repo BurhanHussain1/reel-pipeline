@@ -92,3 +92,9 @@ def test_grant_from_a_shell_without_a_terminal_is_refused(
         delegation.main(["grant", "--hours", "2"]) == 3
     )  # pytest's stdin is not a terminal, as an agent's isn't
     assert active_grant(tmp_path) is None
+
+
+def test_a_grant_shorter_than_a_minute_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        grant(tmp_path, 0.0001)  # 0.36 s: it would already be over when written
+    assert active_grant(tmp_path) is None
