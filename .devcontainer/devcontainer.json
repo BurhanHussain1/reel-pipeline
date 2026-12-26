@@ -1,0 +1,17 @@
+{
+  "name": "reel-pipeline (CPU only)",
+  "build": { "dockerfile": "Dockerfile" },
+  // node_modules and .venv live in volumes so a Windows or macOS checkout's own copies are never overwritten.
+  "mounts": [
+    "source=reel-pipeline-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "source=reel-pipeline-venv,target=${containerWorkspaceFolder}/.venv,type=volume"
+  ],
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && sudo chown node node_modules .venv && npm ci && npx remotion browser ensure && uv sync --locked --extra dev",
+  "forwardPorts": [3000],
+  "remoteUser": "node",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "charliermarsh.ruff", "ms-python.python"]
+    }
+  }
+}
