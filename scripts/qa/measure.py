@@ -28,7 +28,7 @@ from breakdown import analyze, run  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts" / "qa"))
 from prosody import name_heard, script_match  # noqa: E402
 
-WHISPER_PY = ROOT / ".venv-whisper" / "Scripts" / "python.exe"
+WHISPER_PY = ROOT / ".venv-whisper" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 SR = 22050
 HOP = 441  # 20 ms
 
@@ -300,6 +300,7 @@ def story_metrics(resolved: dict | None) -> dict:
 
 
 def check() -> None:
+    assert WHISPER_PY.parent.name == ("Scripts" if sys.platform == "win32" else "bin"), WHISPER_PY
     res = {"scenes": [{"seconds": 3.0}, {"seconds": 2.0, "lands": "on-peak", "startAtSec": 16.4, "peakAtSec": 17.4}]}
     words = [{"start": 0.3}, {"start": 3.95}, {"start": 4.4}]
     assert peak_sync(res, words) == 0.05, peak_sync(res, words)  # peak at 3.0 + 1.0 = 4.0 s in the video

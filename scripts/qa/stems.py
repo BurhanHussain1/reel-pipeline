@@ -33,6 +33,12 @@ def variant(script: dict, voice: bool, sfx: bool, music: bool) -> dict:
     return s
 
 
+def render(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    # shell only on Windows, where npx is npx.cmd; a POSIX shell given a list runs cmd[0] alone, without its arguments
+    return subprocess.run(cmd, cwd=ROOT, shell=sys.platform == "win32", capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+
+
 def check() -> None:
     """Self-check: python scripts/qa/stems.py --check"""
     script = {"music": {"track": "m.wav"}, "scenes": [
@@ -44,6 +50,8 @@ def check() -> None:
         s = variant(script, *flags)
         assert s["scenes"][0].get("volume", 0) == 0, f"footage sound leaks into the {name} stem"
     assert script["scenes"][0]["volume"] == 0.6, "input unchanged"
+    p = render([sys.executable, "-c", "import sys; print(sys.argv[1])", "argv kept"])
+    assert p.stdout.strip() == "argv kept", f"the command's arguments must reach it: {p.stdout!r} {p.stderr[-200:]!r}"
     print("stems: ok")
 
 
@@ -67,8 +75,7 @@ def main() -> None:
             json.dump(props, f)
         out = a.out / f"stem-{name}.wav"
         cmd = ["npx", "remotion", "render", "Reel", str(out), "--codec=wav", f"--props={f.name}", "--log=error"]
-        p = subprocess.run(cmd, cwd=ROOT, shell=True, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
+        p = render(cmd)
         Path(f.name).unlink(missing_ok=True)
         print(f"{name}: {'ok' if p.returncode == 0 and out.exists() else 'FAILED ' + p.stderr[-400:]}")
 
