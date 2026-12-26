@@ -2900,6 +2900,11 @@ test("Compose keeps the scene types a person picked, picks up a repair, and keep
       `import { renderReview } from "./review.mjs"; console.log(renderReview("acme-notes"));`,
     );
     assert.match(page, /Last Compose[\s\S]*45 MB footage/);
+    await compose(root2, {}); // nothing left to change: the old rows are not this run's
+    assert.equal(
+      readJSON(path.join(dir2, "feedback.json")).composeChanges,
+      undefined,
+    );
     assert.doesNotMatch(
       page.split("Last Compose")[0],
       /45 MB footage<\/td>/,

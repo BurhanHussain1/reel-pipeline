@@ -1563,6 +1563,9 @@ export async function composeScreens(
   ))
     log(`[compose] WARN: ${w}`);
   const research = Object.values(sources).join("\n");
+  const fbPath = path.join(dir, "feedback.json");
+  const { composeChanges, ...feedback } = readJSON(fbPath, {});
+  if (!draft && composeChanges) writeJSON(fbPath, feedback); // "Last Compose" is this run's, even when it changes nothing
 
   const todo = sb.scenes
     .map((s, i) => i)
@@ -1649,7 +1652,7 @@ export async function composeScreens(
         `[compose] scene ${i + 1}: removed ${n} command line(s) that are not in the docs`,
       );
   }
-  const changes = []; // the review page lists them under "Last revision"
+  const changes = []; // the review page lists them under "Last revision" (draft) or "Last Compose"
   // Invented numbers that survived too: leave them out, or use the scene that needs none.
   for (const i of work) {
     const s = sb.scenes[i];
@@ -1717,7 +1720,6 @@ export async function composeScreens(
       });
   }
   if (changes.length) {
-    const fbPath = path.join(dir, "feedback.json");
     const fb = readJSON(fbPath, {});
     writeJSON(fbPath, {
       notes: "",

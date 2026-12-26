@@ -372,7 +372,11 @@ export async function draft(
   );
   if (revise) {
     // What the writer says it changed, per request: shown on the review page, not part of the storyboard.
-    const fb = readJSON(path.join(dir, "feedback.json"), {});
+    // An older "Last Compose" was about the storyboard this revision replaces.
+    const { composeChanges, ...fb } = readJSON(
+      path.join(dir, "feedback.json"),
+      {},
+    );
     writeJSON(path.join(dir, "feedback.json"), {
       ...fb,
       changesMade: raw.changesMade || [],
