@@ -3219,3 +3219,25 @@ test("findBrowser knows snap Chromium on Linux and Chromium.app on macOS", () =>
       p,
     );
 });
+
+test("compose reads the same example files on every clone unless local ones are asked for", async () => {
+  const { exampleFiles } = await import("./compose.mjs");
+  const files = [
+    "product-launch.json",
+    "acme-gold.json",
+    "x.local.json",
+    "duolingo.json",
+    "spacefs-metaphor-v2.json",
+    "bugfix-reel.json",
+  ];
+  assert.deepEqual(exampleFiles(files, false), [
+    "bugfix-reel.json",
+    "product-launch.json",
+  ]);
+  assert.deepEqual(exampleFiles(files, true), [
+    "acme-gold.json",
+    "duolingo.json",
+    "bugfix-reel.json",
+    "product-launch.json",
+  ]);
+});
