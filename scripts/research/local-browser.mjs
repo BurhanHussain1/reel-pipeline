@@ -23,14 +23,17 @@ const CANDIDATES = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
   "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
   "/usr/bin/chromium",
   "/usr/bin/chromium-browser",
+  "/snap/bin/chromium", // Ubuntu's Chromium is a snap
   "/usr/bin/microsoft-edge",
 ];
 
-export function findBrowser() {
-  return CANDIDATES.find((p) => p && fs.existsSync(p)) ?? null;
+export function findBrowser(exists = fs.existsSync) {
+  return CANDIDATES.find((p) => p && exists(p)) ?? null;
 }
 
 const ENTITIES = {
