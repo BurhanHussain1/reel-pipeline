@@ -1,7 +1,7 @@
 // node --test scripts/studio/
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractPage } from "../research/local-browser.mjs";
+import { extractPage, findBrowser } from "../research/local-browser.mjs";
 import { pickPages, slugify } from "./project.mjs";
 import {
   CATALOG,
@@ -3049,4 +3049,16 @@ test("unloadModels asks Ollama to drop every loaded model, and is quiet when Oll
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("findBrowser knows snap Chromium on Linux and Chromium.app on macOS", () => {
+  for (const p of [
+    "/snap/bin/chromium",
+    "/usr/bin/google-chrome-stable",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  ])
+    assert.equal(
+      findBrowser((c) => c === p),
+      p,
+    );
 });
