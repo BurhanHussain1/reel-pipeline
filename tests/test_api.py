@@ -74,3 +74,10 @@ def test_errors_are_problem_json(api: tuple[TestClient, Service]) -> None:
 def test_python_and_node_use_the_same_api_port() -> None:
     config = (ROOT / "scripts" / "studio" / "config.mjs").read_text("utf8")
     assert f"export const API_PORT = {API_PORT};" in config
+
+
+def test_reads_refuse_a_foreign_host(api: tuple[TestClient, Service]) -> None:
+    """DNS rebinding: evil.example resolving to 127.0.0.1 can't read storyboards or research."""
+    http, _ = api
+    assert http.get(f"/api/projects/{P}", headers={"Host": "evil.example:4318"}).status_code == 400
+    assert http.get(f"/api/projects/{P}").status_code != 400
