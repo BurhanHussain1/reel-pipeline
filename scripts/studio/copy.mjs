@@ -19,6 +19,14 @@ export const WORDS_PER_SEC = 2.5;
 /** Per-scene breath and cut, on top of the spoken words. */
 export const SCENE_OVERHEAD_SEC = 0.6;
 
+/** A scene's shortest render when the catalog gives none (compose.mjs minSecFor); most catalog scenes are 2.4 s. */
+export const SCENE_MIN_SEC = 3.0;
+/** Spoken words that fit `sec` seconds over `n` scenes, each adding a breath. */
+export const speechWords = (sec, n) =>
+  Math.round((sec - n * SCENE_OVERHEAD_SEC) * WORDS_PER_SEC);
+/** The most scenes a set length holds: each renders for at least SCENE_MIN_SEC. */
+export const maxScenes = (sec) => Math.max(2, Math.floor(sec / SCENE_MIN_SEC));
+
 /** The shortest tail after a timed beat's line (compose.mjs endCardPause). */
 export const MIN_TAIL_SEC = 0.2;
 
@@ -57,10 +65,7 @@ export function copyBudget(
 ) {
   const target = Number(targetSec) || brief?.targetSec || 40;
   const n = scenes || brief?.scenes?.target || 8;
-  const fromTarget = Math.max(
-    4,
-    Math.round(((target - n * SCENE_OVERHEAD_SEC) * WORDS_PER_SEC) / n),
-  );
+  const fromTarget = Math.max(4, Math.round(speechWords(target, n) / n));
   const perScene =
     brief?.narrated && brief.wordsPerScene ? brief.wordsPerScene : fromTarget;
   // A format with beats sets the length range and each slot's words; launch keeps the ±15% window.
@@ -75,7 +80,7 @@ export function copyBudget(
     maxWords: Math.min(HARD_CAP_WORDS, Math.max(8, Math.ceil(perScene * 1.6))),
     hookMaxWords: HOOK_MAX_WORDS,
     closerMaxWords: CLOSER_PROMISE_WORDS + words(cta),
-    totalWords: Math.round((target - n * SCENE_OVERHEAD_SEC) * WORDS_PER_SEC),
+    totalWords: speechWords(target, n),
     ...(format?.beats?.length
       ? {
           slotWords: Object.fromEntries(

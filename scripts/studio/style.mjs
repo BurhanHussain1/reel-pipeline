@@ -6,6 +6,7 @@
  * light/dark rhythm, pace, music) that the writer is told to follow and the review page checks the
  * storyboard against. Pure functions; nothing here calls a model.
  */
+import { maxScenes, speechWords } from "./copy.mjs";
 
 const words = (s) => (String(s || "").match(/[A-Za-z0-9'’]+/g) || []).length;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -151,6 +152,13 @@ export function compareToBrief(sb, b, estSec) {
   return rows;
 }
 
+/** The length rule: a scene cap and word budget, since every scene adds a breath on top of its words. */
+export function lengthText(seconds) {
+  const scenes = maxScenes(seconds);
+  const total = speechWords(seconds, scenes);
+  return `- total length about ${seconds} s (never over by more than 15 %): at most ${scenes} scenes and ${total} spoken words in all (about ${Math.round(total / scenes)} per scene); cut words rather than rush them`;
+}
+
 /** The user's own format and length (start --aspect / --seconds), as writer instructions that override any brief. */
 export function formatText({ format, seconds } = {}) {
   if (!format && !seconds) return "";
@@ -159,9 +167,7 @@ export function formatText({ format, seconds } = {}) {
     format
       ? `- format ${format}${format === "9:16" ? " (vertical, for phones)" : ""}`
       : "",
-    seconds
-      ? `- total length about ${seconds} s (never over by more than 15 %): about ${Math.round(seconds * 2.2)} spoken words in all; fill it with more scenes, not longer or rushed lines`
-      : "",
+    seconds ? lengthText(seconds) : "",
   ]
     .filter(Boolean)
     .join("\n");

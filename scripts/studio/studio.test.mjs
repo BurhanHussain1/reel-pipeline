@@ -964,6 +964,9 @@ import {
   copyLint,
   narrationSec,
   rawNumbers,
+  SCENE_MIN_SEC,
+  SCENE_OVERHEAD_SEC,
+  WORDS_PER_SEC,
 } from "./copy.mjs";
 import {
   applyCopy,
@@ -1879,7 +1882,7 @@ test("a drafted storyboard keeps only the keys the storyboard schema has", async
 
 // --- Format and length the user asks for (start --aspect / --seconds) ---
 import { formatProblems, applyFormat } from "./storyboard.mjs";
-import { formatText } from "./style.mjs";
+import { formatText, lengthText } from "./style.mjs";
 
 test("the user's format and length win over the writer's", () => {
   const sb = { story: { format: "16:9", targetSec: 40 }, scenes: [] };
@@ -3002,4 +3005,22 @@ test("setup picks the writer from VRAM, else from memory", async () => {
     null,
     "4 GB: the mini-studio",
   );
+});
+
+test("a short video gets few scenes and a word budget that fits its length", () => {
+  for (const sec of [8, 15, 30]) {
+    const [, n, w] = lengthText(sec)
+      .match(/at most (\d+) scenes and (\d+) spoken words/)
+      .map(Number);
+    const est = w / WORDS_PER_SEC + n * SCENE_OVERHEAD_SEC; // the studio's own speech estimate
+    assert.ok(
+      Math.abs(est - sec) <= sec * 0.15,
+      `${sec} s budget reads ${est.toFixed(1)} s`,
+    );
+    assert.ok(
+      n * SCENE_MIN_SEC <= sec,
+      `${n} scenes cannot render in ${sec} s`,
+    );
+  }
+  assert.match(formatText({ seconds: 8 }), /at most 2 scenes/);
 });
