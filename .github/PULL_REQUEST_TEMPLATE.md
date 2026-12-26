@@ -11,10 +11,11 @@
 - [ ] Docs / examples
 
 ## Checks
-- [ ] `npm run lint` passes
+- [ ] `npm run lint` and `npm run format:check` pass
 - [ ] `npm test` passes
 - [ ] `npm run validate` passes
 - [ ] `npm run build` passes
+- [ ] Changed `studio_api/` or `tests/`: ruff, ruff format, mypy and pytest pass (see CONTRIBUTING.md)
 - [ ] New scene: component, `ResolvedScene` type, `Composition.tsx` case, validator checks, `scene-catalog.json` entry and an "Acme" example in `scene-examples.json` (see CONTRIBUTING.md)
 - [ ] New behaviour in an existing scene is opt-in (defaults render as before)
 - [ ] Visual change: I looked at rendered frames (attach a still or short clip below)

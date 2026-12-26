@@ -92,5 +92,4 @@ Every number here comes from a command you can rerun.
 - Approval is guarded against the studio's tools and other websites, not against a process with shell access
   ([ADR 0002](./adr/0002-agents-cannot-approve.md)).
 - Open issues for contributors: captions as SRT/VTT (#17), Linux and macOS reports (#18, #19), other languages (#20),
-  a CPU dev container (#21), a before/after scene (#22), the voice-stack upgrade (#24), Piper voices (#2), word timing
-  for acronyms (#5), avatar images (#6).
+  a CPU dev container (#21), a before/after scene (#22), word timing for acronyms (#5), avatar images (#6).

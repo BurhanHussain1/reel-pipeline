@@ -45,6 +45,8 @@ check can still be overwritten ([ADR 0004](./adr/0004-workers-stay-as-they-are.m
 | `studio_api/app.py` | FastAPI on `127.0.0.1:4318`: the JSON API, the review page and the approve page. |
 | `studio_api/mcp_server.py` | FastMCP over stdio: 13 tools; only `approve_under_delegation` approves, and only under a person's grant. |
 | `studio_api/tui.py` | Textual inbox: projects, policy verdicts, recent events. Opens the approve page; can't approve. |
+| `studio_api/delegation.py` | A person's time-limited grant that lets an agent approve (`grant`, `revoke`, `status`, `approve`). |
+| `studio_api/cli_build.py` | Puts a build started from the terminal on the audit log, with the same checks as an API build. |
 | `studio_api/evals.py` | Scores the draft stage against fictional briefs (by hand, needs Ollama). |
 | `scripts/studio/` | The Node stages: research, draft, copy edit, compose, revise, build, and `check.mjs`, the storyboard checks Python calls. |
 

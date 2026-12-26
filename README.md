@@ -27,7 +27,7 @@ Our first film is <a href=".github/media/demo.mp4">here (MP4, 33 s)</a>. The Hey
 [![License: MIT](https://img.shields.io/badge/License-MIT-333333.svg)](./LICENSE)
 [![Remotion](https://img.shields.io/badge/Remotion-4.0-555555.svg)](https://www.remotion.dev/)
 [![Cost: $0 Local](https://img.shields.io/badge/Cost-%240_Local-111111.svg)](#faq)
-[![Status: v0.2 MVP](https://img.shields.io/badge/Status-v0.2_MVP-777777.svg)](./CHANGELOG.md)
+[![Status: v0.3 MVP](https://img.shields.io/badge/Status-v0.3_MVP-777777.svg)](./CHANGELOG.md)
 
 **Who it's for:** founders, indie hackers and developers who need a launch or feature video, have a
 reasonably recent NVIDIA GPU ([other computers](#hardware-and-platforms)), and would rather approve a storyboard than learn After Effects or pay per
@@ -81,12 +81,13 @@ are in), then directed films made from data instead of code, then studio-made 9:
 
 Every format renders to an MP4 with mastered audio and gets the same measured QA report.
 
-Three looks ship today:
+Four looks ship today:
 
 | Look | Feel | Scenes |
 | --- | --- | --- |
 | `metaphor` | light, calm, premium launch film: one clay-glass 3D object per idea | `type-sky`, `end-card`, `object-line`, `tile-line`, `orb-agents`, `checklist`, `word-swap`, `branch-graph`, `file-meter` |
 | `cloud-os` | desktop-OS product demo: sky, windows, mascot | `sky-opener`, `spatial-desktop`, `finder-info`, `notes-highlight`, `customizer-split`, `sky-rail`, `interactive-grid`, `mascot-orb`, `dot-orbit`, `logo-draw` |
+| `game` | 9:16 gameplay reel from the product's own recordings (`--footage`): stakes, the shot, the result | `phone-screen`, `end-card` |
 | reel (9:16) | fast vertical developer reels, 1080x1920 | `hook`, `beats`, `split`, `stat`, `terminal`, `diff`, `repo`, `flow`, `timeline`, `chat`, `card-shine`, `audio-card`, `clip`, `cta` |
 
 The studio makes 16:9 videos by default and 9:16 or 1:1 with `--aspect`. A story format (`--story-format`, see
