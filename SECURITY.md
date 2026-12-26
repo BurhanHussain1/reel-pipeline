@@ -19,7 +19,9 @@ volunteer-run project, so there's no fixed response time, but reports are taken 
 - **The studio API** (`studio_api/`), an HTTP server bound to `127.0.0.1:4318` whose review and approve
   pages edit and approve a storyboard, and an MCP server for agents. `out/projects/delegation.json` (written
   by `python -m studio_api.delegation grant`) lets agents approve until it expires; report any way to approve
-  without a person's click or a live grant.
+  without a person's click or a live grant from another machine or a web page. Known limit, not a bug: a local
+  process running as your user can read the approve page's token; the gate guards against cooperative agents and
+  logs everything, it is not a sandbox.
 - **Build scripts** (`scripts/make.mjs`, Python helpers) that spawn ffmpeg, ComfyUI and Remotion.
 
 Examples of what to report: command or path injection through any of the above, the studio API
