@@ -15,7 +15,8 @@ from studio_api.service import ROOT, Service
 FIXTURE = Path(__file__).parent / "fixtures" / "tally-demo"
 P = "tally-demo"
 TOOLS = {
-    "list_projects", "get_storyboard", "edit_scene", "check_renderable", "request_approval",
+    "list_projects", "create_project", "draft_storyboard", "get_storyboard", "edit_scene", "check_renderable",
+    "request_approval",
     "approve_under_delegation",
     "start_build", "get_build_status", "cancel_build", "get_qa_report", "get_audit_log", "explain_policy",
     "get_run_trace",

@@ -318,8 +318,8 @@ uv run python -m studio_api.tui          # approvals inbox in the terminal
 - **States:** `drafting → in_review → approved → building → built | failed`. Every command, accepted or
   refused, is an event in `out/projects/<slug>/events.jsonl`. Events are hash-chained, so an edited
   history is detected (`get_audit_log` reports `chain_ok`).
-- **MCP tools:** `list_projects`, `get_storyboard`, `edit_scene`, `check_renderable`, `request_approval`,
-  `approve_under_delegation`, `start_build`, `get_build_status`, `cancel_build`, `get_run_trace`, `get_qa_report`,
+- **MCP tools:** `list_projects`, `create_project`, `draft_storyboard`, `get_storyboard`, `edit_scene`,
+  `check_renderable`, `request_approval`, `approve_under_delegation`, `start_build`, `get_build_status`, `cancel_build`, `get_run_trace`, `get_qa_report`,
   `explain_policy`, `get_audit_log`. `request_approval` returns the approve page's URL for a person.
 - **Delegation (away from the desk):** `uv run python -m studio_api.delegation grant --hours 8` lets agents approve
   for up to 24 hours (`approve_under_delegation`, or `python -m studio_api.delegation approve <slug>`). Every check
