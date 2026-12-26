@@ -61,6 +61,10 @@ function firstExisting(paths) {
 }
 
 /** The range in package.json "engines": 22.18 or newer in the 22 line, or 24 and up. */
+/** The voice and audio stack, checked by doctor and by setup (which installs it when any is missing). */
+export const VOICE_IMPORTS =
+  "kokoro, librosa, soundfile, numpy, scipy, PIL, pyloudnorm, torch";
+
 export function nodeSupported(version) {
   const [major, minor] = version.split(".").map(Number);
   return major >= 24 || (major === 22 && minor >= 18);
@@ -211,7 +215,7 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
   if (venv) {
     const mods = run(PY, [
       "-c",
-      "import kokoro, librosa, soundfile, numpy, scipy, PIL, pyloudnorm, torch; print(torch.__version__, torch.cuda.is_available())",
+      `import ${VOICE_IMPORTS}; print(torch.__version__, torch.cuda.is_available())`,
     ]);
     add(
       "required",
