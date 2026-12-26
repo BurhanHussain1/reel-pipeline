@@ -529,8 +529,12 @@ class Service:
         approve also needs an active grant. Then approval.json is written.
         """
         if self.is_sheet(slug):
-            if command == "approve_delegated":
-                raise StudioError("FORBIDDEN", 403, "an image sheet is approved by a person only")
+            if command == "approve_delegated":  # refused inside the store, so the refusal is on the record
+
+                def person_only() -> None:
+                    raise StudioError("FORBIDDEN", 403, "an image sheet is approved by a person only")
+
+                self.store.apply(slug, command, actor, surface, {"hash": seen_hash}, effect=person_only)
             return self._approve_sheet(slug, seen_hash, notes, actor, surface)
         path = self._storyboard_path(slug)
         self._sync(slug)
