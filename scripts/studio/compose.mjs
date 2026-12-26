@@ -40,24 +40,41 @@ import {
 import { landsOf, missingPeaks } from "./skeleton.mjs";
 
 export const TIMING_KEYS = ["emotion", "pauseAfterSec", "transition", "camera"];
-// Canonical scripts first: the first example of each scene type wins. A local gold master
-// (examples/*-gold.json, gitignored) comes before everything else.
-const EXAMPLE_ORDER = ["spacefs.json", "supermemory.json", "duolingo.json"];
+// Local, gitignored scripts (a gold master, *.local.json, client products) come first only with
+// STUDIO_LOCAL_EXAMPLES=1, so a fresh clone and this machine pick the same examples by default.
+const LOCAL_FIRST = ["spacefs.json", "supermemory.json", "duolingo.json"];
+const isLocal = (f) =>
+  f.endsWith("-gold.json") ||
+  f.endsWith(".local.json") ||
+  f.startsWith("generated-") || // new-video.mjs output, made on this machine
+  LOCAL_FIRST.includes(f);
 
-/** One example scene per type: the gold and test videos, then scene-examples.json for new scenes. */
+/** Example files in the order they're read: the first example of each scene type wins. */
+export function exampleFiles(
+  files,
+  local = process.env.STUDIO_LOCAL_EXAMPLES === "1",
+) {
+  // A product's own demo script (spacefs-metaphor-*) is not a neutral shape example.
+  const shared = files
+    .filter((f) => !isLocal(f) && !f.startsWith("spacefs-metaphor"))
+    .sort();
+  if (!local) return shared;
+  const gold = files.filter((f) => f.endsWith("-gold.json")).sort();
+  const mine = files.filter((f) => f.endsWith(".local.json")).sort();
+  return [
+    ...gold,
+    ...LOCAL_FIRST.filter((f) => files.includes(f)),
+    ...mine,
+    ...shared,
+  ];
+}
+
+/** One example scene per type: the example scripts, then scene-examples.json for new scenes. */
 export function sceneExamples() {
   const dir = path.join(ROOT, "examples");
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json"));
-  const first = [
-    ...files.filter((f) => f.endsWith("-gold.json")).sort(),
-    ...EXAMPLE_ORDER,
-  ];
-  // A product's own demo script (spacefs-metaphor-*) is not a neutral shape example.
-  const others = files.filter(
-    (f) => !first.includes(f) && !f.startsWith("spacefs-metaphor"),
-  );
   const out = {};
-  for (const f of [...first, ...others]) {
+  for (const f of exampleFiles(files)) {
     const p = path.join(dir, f);
     if (!fs.existsSync(p)) continue;
     for (const s of readJSON(p)?.scenes || []) {
