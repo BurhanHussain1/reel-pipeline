@@ -317,24 +317,34 @@ function py(...args) {
   return JSON.parse(r.stdout);
 }
 
-/** The previous kit's logo as a candidate, with the source it was first taken from. */
+/**
+ * Logos already in the kit's folder: the one the previous brand.json named (with the source it first came from), or,
+ * when it names none, a logo.svg / logo.png someone put there. `mine` is true when it was the user's own file, which
+ * beats the page's guesses; a logo the page gave last time only comes after them.
+ */
 function savedLogo(dir) {
   let prev = null;
   try {
     prev = JSON.parse(fs.readFileSync(path.join(dir, "brand.json"), "utf8"));
   } catch {
-    return [];
+    // no kit yet, or not JSON: only files put in the folder by hand count
   }
-  const file = prev?.logo ? path.join(dir, path.basename(prev.logo)) : "";
-  if (!file || !fs.existsSync(file)) return [];
-  return [
-    {
+  if (typeof prev?.logo === "string") {
+    const file = path.join(dir, path.basename(prev.logo));
+    if (!fs.existsSync(file)) return { list: [], mine: false };
+    const from = prev.sources?.logo || `the kit's saved ${path.basename(file)}`;
+    const list = [{ kind: "file", file, from, keyed: prev.sources?.logoKeyed }];
+    return { list, mine: /^your file/.test(from) };
+  }
+  const list = ["logo.svg", "logo.png"]
+    .map((f) => path.join(dir, f))
+    .filter((f) => fs.existsSync(f))
+    .map((file) => ({
       kind: "file",
       file,
-      from: prev.sources?.logo || `the kit's saved ${path.basename(file)}`,
-      keyed: prev.sources?.logoKeyed,
-    },
-  ];
+      from: `your file ${path.basename(file)}`,
+    }));
+  return { list, mine: true };
 }
 
 /** Save the first usable logo. SVGs are kept as they are; pictures are cut out (pixels.py logo). */
@@ -520,6 +530,7 @@ export async function makeBrandKit({
       html,
     )?.[1] || "";
 
+  const saved = savedLogo(dir);
   const cands = [
     ...(logo
       ? [{ kind: "file", file: logo, from: `your file ${path.basename(logo)}` }]
@@ -534,9 +545,9 @@ export async function makeBrandKit({
           },
         ]
       : []),
+    ...(saved.mine ? saved.list : []),
     ...(html ? logoCandidates(html, url) : []),
-    // last resort: the logo the previous kit used (brand.json names it; a stale file of the other type is ignored)
-    ...savedLogo(dir),
+    ...(saved.mine ? [] : saved.list), // a logo the page gave last time: only if the page gives none now
   ];
   const mark = await saveLogo(cands, url, dir, notes);
   if (!mark)

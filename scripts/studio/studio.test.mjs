@@ -3058,6 +3058,40 @@ test("a rerun reuses the logo the last kit chose, with its first source, and nev
   assert.ok(fs.existsSync(path.join(dir, "logo.png")), "nothing is deleted");
 });
 
+test("the user's own saved logo beats the page's guess; the page's old guess does not", async () => {
+  const { makeBrandKit } = await import("../brand/brand-kit.mjs");
+  const svg = (w) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 10"><rect width="${w}" height="10" fill="#222"/></svg>`;
+  const dom = `<html><body><header><a href="/">${svg(30).replace("<svg ", '<svg class="logo" ')}</a></header></body></html>`;
+  const run = async (from) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-"));
+    fs.writeFileSync(path.join(dir, "logo.svg"), svg(10));
+    fs.writeFileSync(
+      path.join(dir, "brand.json"),
+      JSON.stringify({ logo: "b/k/logo.svg", sources: { logo: from } }),
+    );
+    return makeBrandKit({ name: "Kit Order", outDir: dir, dom });
+  };
+  assert.equal(
+    (await run("your file mark.svg")).sources.logo,
+    "your file mark.svg",
+  );
+  assert.equal(
+    (await run("inline SVG marked logo")).logoAspect,
+    3,
+    "the page's new logo wins over its old one",
+  );
+  const odd = fs.mkdtempSync(path.join(os.tmpdir(), "kit-"));
+  fs.writeFileSync(path.join(odd, "logo.svg"), svg(10));
+  fs.writeFileSync(path.join(odd, "brand.json"), JSON.stringify({ logo: 5 }));
+  const kit = await makeBrandKit({ name: "Kit Odd", outDir: odd });
+  assert.equal(
+    kit.sources.logo,
+    "your file logo.svg",
+    "a hand-dropped logo counts; a bad brand.json doesn't crash",
+  );
+});
+
 // ---- the writer leaves the GPU before the build ----
 import { unloadModels } from "./ollama.mjs";
 
