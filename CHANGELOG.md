@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] — Setup that finishes, honest docs (2026-12-27)
+
+### Added
+
+- **MCP `create_project` and `draft_storyboard`:** an agent can start a project and draft it; a person still approves (#287).
+- **Setup offers Whisper**, so QA runs all 24 checks, including the 7 speech checks (#290).
+- **Dev container** for contributors (#285).
+- **Evals 2026-12-26:** `qwen3.5:9b` passes 5 of 6 briefs; `gemma4:12b` passed 4 of 6 and crashed Ollama on 8 of its
+  12 tries, so qwen stays the default (#288).
+
+### Changed
+
+- **Setup no longer fails without ComfyUI:** only required tools and the writer block; images are a note (#290).
+- **Every clone reads the same compose examples;** `STUDIO_LOCAL_EXAMPLES=1` reads local ones first (#293).
+- **Models unload before a build** to free VRAM for voice and render (#269).
+- **The writer's word budget** fits short videos (#267).
+- **Docs:** the hero film's caption, the Remotion licence up front, and the approve gate described as a guardrail,
+  not a sandbox (#283, #291).
+
+### Fixed
+
+- **Studio API refuses a foreign Host** on every route (DNS rebinding) (#295).
+- Brand kit keeps your own saved logo (#273); setup's model check needs an exact name (#265); doctor's hints work in
+  the uv venv (#271); written-out numbers and ordinals in speech checks (#275); moments from one-digit OCR lines (#277);
+  `stems.py` and `measure.py` on Linux and macOS (#279); snap and Chromium browser paths (#281); delegation edge cases
+  (#263); plain Compose rewrites kept scenes that block Approve (#284).
+
 ## [0.3.0] — One command, setup and delegated approval (2026-12-26)
 
 ### Added
@@ -173,6 +200,7 @@ renderer; this release turns it into a local launch-video studio with an approva
 - `--look metaphor` is the only tuned look for the writer; without `--look` it picks from the whole catalog.
 - The studio made only 16:9 videos in this release (9:16 and 1:1 came after it, with `--aspect`).
 
+[0.3.1]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.1.0
