@@ -249,17 +249,18 @@ your card.
 | Mac with an Intel chip | the setup below won't work: PyTorch 2.6 has no version for it | none | use the mini-studio |
 
 - **Using a smaller writer.** Download it, then set `STUDIO_MODEL` in the same terminal before `doctor` and `start`.
-- **Your own example scripts.** Compose reads only the shared `examples/*.json` by default, so every clone gets the
-  same scene defaults. Set `STUDIO_LOCAL_EXAMPLES=1` to read your `examples/*.local.json` (and a `*-gold.json`) first.
   Smaller writers make weaker storyboards, so check every line.
   ```bash
   ollama pull qwen3.5:4b
   export STUDIO_MODEL=qwen3.5:4b          # Linux and macOS
   $env:STUDIO_MODEL = "qwen3.5:4b"        # Windows PowerShell
   ```
+- **Your own example scripts.** Compose reads only the shared `examples/*.json` by default, so every clone gets the
+  same scene defaults. Set `STUDIO_LOCAL_EXAMPLES=1` to read your `examples/*.local.json` (and a `*-gold.json`) first;
+  `generated-*.json` from `new-video.mjs` stays out of both.
 - **Skipping images.** Leave out `--look metaphor` and add `--catalog-only` to `start`. If the storyboard still asks for
   a new object, `build` stops because it needs ComfyUI: swap that scene, or use an object from the
-  [library](#reusable-library). `doctor` keeps listing ComfyUI as missing; you can ignore that.
+  [library](#reusable-library). `doctor` notes ComfyUI as missing but still reports ready.
 - **Macs share one memory** between the processor and the graphics, so "16 GB" covers both, plus macOS itself.
   Ollama uses the M chip's graphics; Kokoro runs on the processor.
 - **Linux:** go by your graphics card in the table and use the Linux commands above. Ollama and ComfyUI both support it.
