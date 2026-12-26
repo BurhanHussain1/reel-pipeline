@@ -59,7 +59,11 @@ def test_a_build_reads_the_same_over_http_and_mcp(service: Service) -> None:
 
 
 def test_every_api_route_has_a_named_response_schema(service: Service) -> None:
-    spec = TestClient(create_app(service, "t" * 32)).get("/openapi.json").json()
+    spec = (
+        TestClient(create_app(service, "t" * 32), base_url="http://127.0.0.1:4318")
+        .get("/openapi.json")
+        .json()
+    )
     untyped = [
         f"{method.upper()} {path}"
         for path, ops in spec["paths"].items()

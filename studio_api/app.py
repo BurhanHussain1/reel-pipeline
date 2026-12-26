@@ -19,6 +19,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, JsonValue
 
@@ -78,6 +79,8 @@ def _items(xs: list[Any]) -> str:
 def create_app(service: Service, token: str, port: int = API_PORT) -> FastAPI:
     app = FastAPI(title="NollaFrame studio API")
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    # DNS rebinding: a page whose name resolves to 127.0.0.1 sends its own Host; refuse it on every route.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def from_approve_page(request: Request) -> bool:
         h = request.headers
