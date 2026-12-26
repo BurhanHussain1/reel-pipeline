@@ -215,9 +215,17 @@ async function main() {
   }
 
   // already pulled models are not asked about again
-  const listed =
-    spawnSync("ollama", ["list"], { encoding: "utf8" }).stdout || "";
-  const toPull = [writer.model, EMBED_MODEL].filter((m) => !listed.includes(m));
+  const tagged = (m) => (m.includes(":") ? m : `${m}:latest`); // Ollama's name for an untagged model
+  const have = (
+    spawnSync("ollama", ["list"], { encoding: "utf8" }).stdout || ""
+  )
+    .split("\n")
+    .slice(1)
+    .map((row) => row.split(/\s+/)[0])
+    .filter(Boolean);
+  const toPull = [writer.model, EMBED_MODEL].filter(
+    (m) => !have.includes(tagged(m)),
+  );
   if (!toPull.length)
     console.log(`✓ writer ${writer.model} and ${EMBED_MODEL}`);
   else if (
