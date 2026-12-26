@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import difflib
 import re
-from itertools import pairwise
+from itertools import pairwise, product
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +22,7 @@ def norm(word: str) -> str:
 
 
 def norm_words(text: str) -> list[str]:
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)  # "1,000" is one number
     return re.findall(r"[a-z0-9']+", text.lower().replace("’", "'"))
 
 
@@ -49,12 +50,7 @@ seventeen eighteen nineteen".split()
 _TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
-def _spelled(w: str) -> str:
-    """Whisper writes "twenty four" as "24": compare numbers spelled out. Plain 0-999 only (scripts spell out
-    larger numbers, years and ordinals in words); anything else is left as written."""
-    if not w.isdigit() or len(w) > 3:
-        return w
-    n = int(w)
+def _under1000(n: int) -> str:
     out = (_ONES[n // 100] + "hundred") if n >= 100 else ""
     n %= 100
     if n or not out:
@@ -62,25 +58,59 @@ def _spelled(w: str) -> str:
     return out
 
 
-def _joined(ws: list[str]) -> str:
+def _ordinal(s: str) -> str:
+    """ "twentyone" -> "twentyfirst": Whisper writes "21st" for "twenty-first"."""
+    for a, b in (("one", "first"), ("two", "second"), ("three", "third"), ("five", "fifth"), ("eight", "eighth"),
+                 ("nine", "ninth"), ("twelve", "twelfth")):
+        if s.endswith(a):
+            return s[: -len(a)] + b
+    return s[:-1] + "ieth" if s.endswith("y") else s + "th"
+
+
+def _spelled(w: str) -> str:
+    """Whisper writes "twenty four" as "24": compare numbers spelled out, up to 999,999, ordinals too ("21st").
+    Anything else is left as written."""
+    m = re.fullmatch(r"(\d{1,6})(st|nd|rd|th)?", w)
+    if not m:
+        return w
+    n = int(m[1])
+    out = (_under1000(n // 1000) + "thousand" if n >= 1000 else "") + (_under1000(n % 1000) if n % 1000 or n < 1000 else "")
+    return _ordinal(out) if m[2] else out
+
+
+def _spellings(w: str) -> set[str]:
+    """Every way the number may be said: a year also as two pairs ("2026": "twenty twenty-six", "1900")."""
+    out = {_spelled(w)}
+    if m := re.fullmatch(r"(1[1-9]|20)(\d\d)", w):
+        hi, lo = int(m[1]), int(m[2])
+        if lo >= 10 or lo == 0:
+            out.add(_under1000(hi) + (_under1000(lo) if lo else "hundred"))
+    return out
+
+
+def _joined(ws: list[str]) -> set[str]:
     """A chunk as one string, numbers spelled out; "a hundred and five" reads as "one hundred five"."""
-    if "hundred" in ws:  # 0-999 only, like _spelled
+    if "hundred" in ws or "thousand" in ws:
         ws = [w for w in ws if w != "and"]
-        ws = ["one" if w == "a" and nxt == "hundred" else w for w, nxt in zip(ws, [*ws[1:], ""])]
-    return "".join(_spelled(w) for w in ws)
+        ws = ["one" if w == "a" and nxt in ("hundred", "thousand") else w for w, nxt in zip(ws, [*ws[1:], ""])]
+    return {"".join(c) for c in product(*(_spellings(w) for w in ws))}
 
 
-def _same(ref: list[str], hyp: list[str]) -> bool:
-    """One chunk said as another spelling: split or joined ("nolla frame"), digits ("24"), or a plain plural s
-    ("costs"; not "es"). Sounds are compared only for a split or joined word ("NOLA Frame" for "NollaFrame"):
-    one real word heard as another ("met" for "meet", "prize" for "price") still differs."""
-    a, b = _joined(ref), _joined(hyp)
+def _alike(a: str, b: str, split: bool) -> bool:
     short = min(a, b, key=len)  # a plural s only on a longer word: "it"/"its", "let"/"lets" still differ
     return (
         a == b
         or (len(short) >= 4 and (a + "s" == b or a == b + "s"))
-        or (len(ref) != len(hyp) and _sound(a) == _sound(b))
+        or (len(short) >= 3 and re.search(r"(s|x|z|ch|sh)$", short) is not None and (a + "es" == b or a == b + "es"))
+        or (split and _sound(a) == _sound(b))
     )
+
+
+def _same(ref: list[str], hyp: list[str]) -> bool:
+    """One chunk said as another spelling: split or joined ("nolla frame"), digits ("24"), or a plain plural s
+    ("costs", "taxes"). Sounds are compared only for a split or joined word ("NOLA Frame" for "NollaFrame"):
+    one real word heard as another ("met" for "meet", "prize" for "price") still differs."""
+    return any(_alike(a, b, len(ref) != len(hyp)) for a in _joined(ref) for b in _joined(hyp))
 
 
 def script_match(script_text: str, heard_text: str) -> tuple[float, list[str]]:
@@ -177,6 +207,12 @@ def _check() -> None:
         assert script_match(said, misheard)[0] < 1, misheard
     assert script_match("one hundred and five", "105")[0] == 1 and script_match("a hundred", "100")[0] == 1
     assert script_match("I am here.", "is am here")[0] < 1 and script_match("it works", "its works")[0] < 1
+    for said, heard in (("one thousand people", "1,000 people"), ("a thousand and five", "1005"),
+                        ("in twenty twenty-six", "in 2026"), ("in two thousand five", "in 2005"),
+                        ("the twenty-first", "the 21st"), ("my third try", "my 3rd try"), ("pay taxes", "pay tax")):
+        assert script_match(said, heard)[0] == 1, (said, heard)
+    for said, heard in (("in twenty twenty-six", "in 2025"), ("the first", "the 2nd"), ("it works", "its works")):
+        assert script_match(said, heard)[0] < 1, (said, heard)
     assert _spelled("24") == "twentyfour" and _spelled("100") == "onehundred" and _spelled("7") == "seven"
     takes = [
         {"match": 0.92, "stress": 0.95, "clarity": 0.99},  # wrong word, great stress
