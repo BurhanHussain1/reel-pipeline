@@ -21,9 +21,9 @@ import fs from "node:fs";
 import path from "node:path";
 const a = process.argv.slice(2);
 const root = process.env.STUDIO_PROJECTS_DIR;
-const opt = (k) => a[a.indexOf(k) + 1];
+const opt = (k) => (a.includes(k) ? a[a.indexOf(k) + 1] : "");
 if (a[0] === "new") {{
-  const slug = opt("--name") || "tally";
+  const slug = opt("--name") || opt("--product").split("https://").pop().split(".")[0];
   fs.mkdirSync(path.join(root, slug), {{ recursive: true }});
   const p = {{ slug, seconds: opt("--seconds") }};
   fs.writeFileSync(path.join(root, slug, "project.json"), JSON.stringify(p));
@@ -31,7 +31,7 @@ if (a[0] === "new") {{
 }} else if (a[0] === "research") {{
   if (process.env.FAKE_NO_RESEARCH) {{ console.error("page unreachable"); process.exit(5); }}
   fs.mkdirSync(path.join(root, a[1], "research"), {{ recursive: true }});
-}} else if (a[0] === "brand") {{
+}} else if (a[0] === "brand" && a.includes("--once")) {{
   fs.writeFileSync(path.join(root, a[1], "brand.done"), "");
 }} else if (a[0] === "draft") {{
   fs.copyFileSync({json.dumps(str(FIXTURE))}, path.join(root, a[1], "storyboard.json"));
@@ -109,7 +109,5 @@ def test_a_failed_research_leaves_no_storyboard_and_frees_the_project(
 
 
 def test_flag_like_facts_and_a_capital_url_are_accepted(service: Service) -> None:
-    made = service.create_project(
-        " HTTPS://Acme.example ", "--- Pricing ---", "", "agent", "mcp", name="acme"
-    )
-    assert made.slug == "acme"
+    made = service.create_project(" HTTPS://acme.example ", "--- Pricing ---", "", "agent", "mcp")
+    assert made.slug == "acme", "the scheme is lower-cased, so the CLI's slug drops it"

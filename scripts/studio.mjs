@@ -515,6 +515,7 @@ async function main() {
     case "brand": {
       const slug = need(slugArg, "<slug>");
       loadProject(slug);
+      if (args.once) return brandKitOnce(slug); // keep a kit that exists (a person may have fixed it)
       return process.exit(runBrandKit(slug, process.argv.slice(4)));
     }
     case "draft": {

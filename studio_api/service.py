@@ -480,15 +480,18 @@ class Service:
 
     def _node(self, args: list[str]) -> subprocess.CompletedProcess[str]:
         """Run a Node studio command on this service's projects."""
-        return subprocess.run(
-            [self.node, str(STUDIO), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf8",
-            env={**os.environ, "STUDIO_PROJECTS_DIR": str(self.root)},
-            cwd=ROOT,
-            timeout=STAGE_TIMEOUT,
-        )
+        try:
+            return subprocess.run(
+                [self.node, str(STUDIO), *args],
+                capture_output=True,
+                text=True,
+                encoding="utf8",
+                env={**os.environ, "STUDIO_PROJECTS_DIR": str(self.root)},
+                cwd=ROOT,
+                timeout=STAGE_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            raise StudioError("TIMEOUT", 504, f"{args[0]} ran over {STAGE_TIMEOUT // 60} minutes") from None
 
     def create_project(
         self,
@@ -502,7 +505,7 @@ class Service:
         aspect: str | None = None,
     ) -> ProjectSummary:
         """Make an empty project (no model runs): the product's page and/or facts, the idea and the format."""
-        product_url = product_url.strip()
+        product_url = re.sub(r"^https?://", lambda m: m[0].lower(), product_url.strip(), flags=re.IGNORECASE)
         if product_url and not re.fullmatch(r"https?://\S+", product_url, re.IGNORECASE):
             raise StudioError("INVALID", 400, "product_url must start with http:// or https://")
         if not (product_url or info.strip()):
@@ -538,6 +541,12 @@ class Service:
         marker = folder / ".stage-running"
         with self.store.lock(slug):
             if path.exists():
+                try:
+                    load(Storyboard, path)
+                except ValueError:
+                    raise StudioError(
+                        "INVALID", 400, f"{path} does not validate: fix it, or move it away and draft again"
+                    ) from None
                 raise StudioError("INVALID", 400, "this project already has a storyboard: edit it instead")
             if _stage_running(folder):
                 raise StudioError(
@@ -551,9 +560,7 @@ class Service:
             if r.returncode:
                 failed = StudioError("STAGE_FAILED", 500, "research failed", (r.stdout + r.stderr)[-2000:])
             else:
-                self._node(
-                    ["brand", slug]
-                )  # best effort, as start does: the logo and colours the draft reads
+                self._node(["brand", slug, "--once"])  # as start does: a kit that exists is kept
                 marker.touch()  # each stage gets its own STAGE_TIMEOUT before the marker looks stale
                 r = self._node(["draft", slug, *(["--look", look] if look else [])])
                 if r.returncode:

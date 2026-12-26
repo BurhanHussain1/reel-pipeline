@@ -72,7 +72,8 @@ def create_server(service: Service) -> FastMCP:
         aspect: str | None = None,
     ) -> ProjectSummary:
         """Make a new project from the product's page (product_url) and/or its facts (info), plus your idea.
-        seconds: 6-180; aspect: 16:9, 9:16 or 1:1. No model runs; call draft_storyboard next."""
+        seconds: 6-180; aspect: 16:9, 9:16 or 1:1. No model runs; call draft_storyboard next (the project is
+        in list_projects once it has a storyboard)."""
         return call(service.create_project, product_url, info, idea, "agent", "mcp", name, seconds, aspect)
 
     @mcp.tool
