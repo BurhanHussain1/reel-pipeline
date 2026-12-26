@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import subprocess
 import time
 from collections.abc import Callable
@@ -459,15 +460,7 @@ class Service:
             "revise-catalog": ["draft", slug, "--revise", "--catalog-only"],
         }[stage]
         before = path.read_bytes()
-        r = subprocess.run(
-            [self.node, str(STUDIO), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf8",
-            env={**os.environ, "STUDIO_PROJECTS_DIR": str(self.root)},
-            cwd=ROOT,
-            timeout=STAGE_TIMEOUT,
-        )
+        r = self._node(args)
         failed = StudioError("STAGE_FAILED", 500, f"{stage} failed", (r.stdout + r.stderr)[-2000:])
         try:
             sb_hash = storyboard_hash(load(Storyboard, path))
@@ -483,6 +476,110 @@ class Service:
             self.store.apply(slug, command, actor, surface, {"stage": stage.split("-")[0], "hash": sb_hash})
         if r.returncode:
             raise failed
+        return EditResult(state=self.store.state(slug), hash=sb_hash)
+
+    def _node(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+        """Run a Node studio command on this service's projects."""
+        try:
+            return subprocess.run(
+                [self.node, str(STUDIO), *args],
+                capture_output=True,
+                text=True,
+                encoding="utf8",
+                env={**os.environ, "STUDIO_PROJECTS_DIR": str(self.root)},
+                cwd=ROOT,
+                timeout=STAGE_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            raise StudioError("TIMEOUT", 504, f"{args[0]} ran over {STAGE_TIMEOUT // 60} minutes") from None
+
+    def create_project(
+        self,
+        product_url: str,
+        info: str,
+        idea: str,
+        actor: Actor,
+        surface: Surface,
+        name: str = "",
+        seconds: int | None = None,
+        aspect: str | None = None,
+    ) -> ProjectSummary:
+        """Make an empty project (no model runs): the product's page and/or facts, the idea and the format."""
+        product_url = re.sub(r"^https?://", lambda m: m[0].lower(), product_url.strip(), flags=re.IGNORECASE)
+        if product_url and not re.fullmatch(r"https?://\S+", product_url, re.IGNORECASE):
+            raise StudioError("INVALID", 400, "product_url must start with http:// or https://")
+        if not (product_url or info.strip()):
+            raise StudioError("INVALID", 400, "give product_url or info (the product's facts)")
+        # the CLI reads a value starting with "--" as a flag; a leading space keeps it text ("--- Pricing")
+        info, idea = (" " + v if v.startswith("--") else v for v in (info, idea))
+        if name and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
+            raise StudioError("INVALID", 400, "name must be lowercase letters, digits and dashes")
+        if aspect not in (None, "16:9", "9:16", "1:1"):
+            raise StudioError("INVALID", 400, "aspect must be 16:9, 9:16 or 1:1")
+        if seconds is not None and not 6 <= seconds <= 180:
+            raise StudioError("INVALID", 400, "seconds must be from 6 to 180")
+        args = ["new", "--product", product_url, "--info", info, "--idea", idea]
+        args += [*(["--name", name] if name else []), *(["--seconds", str(seconds)] if seconds else [])]
+        args += ["--aspect", aspect] if aspect else []
+        r = self._node(args)
+        made = re.search(r'Created project "([^"]+)"', r.stdout)
+        if r.returncode or not made:
+            raise StudioError("INVALID", 400, "the project was not created", (r.stdout + r.stderr)[-2000:])
+        slug = made[1]
+        self.store.apply(slug, "edit_draft", actor, surface, {"stage": "create"})
+        return ProjectSummary(slug=slug, kind="storyboard", state=self.store.state(slug))
+
+    def draft(self, slug: str, actor: Actor, surface: Surface, look: str = "") -> EditResult:
+        """Research the product and write the first storyboard with the local model (minutes on a laptop GPU).
+        Once a storyboard exists, change it with edit_scene or a revision instead."""
+        folder = self.store.events_path(slug).parent  # events_path validates the slug
+        path = folder / "storyboard.json"
+        if not (folder / "project.json").exists():
+            raise StudioError("NOT_FOUND", 404, f"no project {slug!r}")
+        if look and not SLUG.fullmatch(look):
+            raise StudioError("INVALID", 400, "look must be a look's name, e.g. metaphor or game")
+        marker = folder / ".stage-running"
+        with self.store.lock(slug):
+            if path.exists():
+                try:
+                    load(Storyboard, path)
+                except ValueError:
+                    raise StudioError(
+                        "INVALID", 400, f"{path} does not validate: fix it, or move it away and draft again"
+                    ) from None
+                raise StudioError("INVALID", 400, "this project already has a storyboard: edit it instead")
+            if _stage_running(folder):
+                raise StudioError(
+                    "STALE", 409, "another stage is running on this project; retry when it ends"
+                )
+            marker.write_text("draft", "utf8")
+        failed: StudioError | None = None
+        sb_hash: str | None = None
+        try:
+            r = self._node(["research", slug])
+            if r.returncode:
+                failed = StudioError("STAGE_FAILED", 500, "research failed", (r.stdout + r.stderr)[-2000:])
+            else:
+                self._node(["brand", slug, "--once"])  # as start does: a kit that exists is kept
+                marker.touch()  # each stage gets its own STAGE_TIMEOUT before the marker looks stale
+                r = self._node(["draft", slug, *(["--look", look] if look else [])])
+                if r.returncode:
+                    failed = StudioError("STAGE_FAILED", 500, "draft failed", (r.stdout + r.stderr)[-2000:])
+            # a storyboard the draft wrote is on the record, even if a step failed or it does not validate
+            if path.exists():
+                try:
+                    sb_hash = storyboard_hash(load(Storyboard, path))
+                except ValueError as e:
+                    self.store.apply(slug, "edit_draft", actor, surface, {"stage": "draft", "hash": None})
+                    failed = failed or StudioError(
+                        "STAGE_FAILED", 500, "draft left a storyboard that does not validate", str(e)[-2000:]
+                    )
+        finally:
+            marker.unlink(missing_ok=True)
+        if sb_hash:
+            self.store.apply(slug, "edit_draft", actor, surface, {"stage": "draft", "hash": sb_hash})
+        if failed or not sb_hash:
+            raise failed or StudioError("STAGE_FAILED", 500, "draft wrote no storyboard")
         return EditResult(state=self.store.state(slug), hash=sb_hash)
 
     def project_file(self, slug: str, rel: str) -> Path:

@@ -40,10 +40,10 @@ from studio_api.store import IllegalTransition, Refused
 T = TypeVar("T")
 A = ParamSpec("A")
 INSTRUCTIONS = """NollaFrame studio: launch videos from research, a storyboard and a build.
-Flow: get_storyboard -> edit_scene -> check_renderable -> request_approval -> (a person approves on the
-approve page) -> start_build -> get_build_status -> get_qa_report. Hand the approve_url to the person; only
-while they have granted a delegation may you use approve_under_delegation. Spoken numbers must come from
-the project's research, or edit_scene refuses them."""
+Flow: create_project -> draft_storyboard -> get_storyboard -> edit_scene -> check_renderable ->
+request_approval -> (a person approves on the approve page) -> start_build -> get_build_status ->
+get_qa_report. Hand the approve_url to the person; only while they have granted a delegation may you use
+approve_under_delegation. Spoken numbers must come from the project's research, or edit_scene refuses them."""
 
 
 def create_server(service: Service) -> FastMCP:
@@ -61,6 +61,25 @@ def create_server(service: Service) -> FastMCP:
         """Every project, its state (drafting, in_review, approved, building, ...) and its kind. A "sheet" (an
         image storyboard) only supports request_approval: it has no scenes to get and nothing to build."""
         return call(service.list_projects)
+
+    @mcp.tool
+    def create_project(
+        product_url: str = "",
+        info: str = "",
+        idea: str = "",
+        name: str = "",
+        seconds: int | None = None,
+        aspect: str | None = None,
+    ) -> ProjectSummary:
+        """Make a new project from the product's page (product_url) and/or its facts (info), plus your idea.
+        seconds: 6-180; aspect: 16:9, 9:16 or 1:1. No model runs; call draft_storyboard next (the project is
+        in list_projects once it has a storyboard)."""
+        return call(service.create_project, product_url, info, idea, "agent", "mcp", name, seconds, aspect)
+
+    @mcp.tool
+    def draft_storyboard(slug: str, look: str = "") -> EditResult:
+        """Research the product and write the first storyboard with the local model. Takes minutes."""
+        return call(service.draft, slug, "agent", "mcp", look)
 
     @mcp.tool
     def get_storyboard(slug: str) -> StoryboardView:

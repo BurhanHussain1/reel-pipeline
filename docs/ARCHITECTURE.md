@@ -43,7 +43,7 @@ check can still be overwritten ([ADR 0004](./adr/0004-workers-stay-as-they-are.m
 | `studio_api/jobs.py` | Builds: idempotency keys, a watcher thread per run, cancel, timeout. Cancel stops the whole process tree only in the process that started the build; from another process (HTTP cancelling an MCP build) it records the run as cancelled, and the worker runs until it exits or its own process's timeout stops it. |
 | `studio_api/trace.py` | One span per build stage and per local LLM call: time, tokens, cost ($0.00), error code. |
 | `studio_api/app.py` | FastAPI on `127.0.0.1:4318`: the JSON API, the review page and the approve page. |
-| `studio_api/mcp_server.py` | FastMCP over stdio: 13 tools; only `approve_under_delegation` approves, and only under a person's grant. |
+| `studio_api/mcp_server.py` | FastMCP over stdio: 15 tools (an agent can create and draft a project); only `approve_under_delegation` approves, and only under a person's grant. |
 | `studio_api/tui.py` | Textual inbox: projects, policy verdicts, recent events. Opens the approve page; can't approve. |
 | `studio_api/delegation.py` | A person's time-limited grant that lets an agent approve (`grant`, `revoke`, `status`, `approve`). |
 | `studio_api/cli_build.py` | Puts a build started from the terminal on the audit log, with the same checks as an API build. |
