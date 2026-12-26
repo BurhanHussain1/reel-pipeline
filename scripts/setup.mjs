@@ -182,6 +182,22 @@ async function main() {
     return;
   }
 
+  const chosen = process.env.STUDIO_MODEL;
+  const writer = chosen
+    ? { model: chosen, gb: 0 }
+    : writerFor({ vramGB: vramGB(), ramGB: os.totalmem() / 2 ** 30, mac: MAC });
+  if (!writer) {
+    stop(
+      "Under 6 GB of memory the full studio won't run: use the mini-studio (README.md, Hardware).",
+    );
+  }
+  const hint =
+    chosen || writer.model === MODEL
+      ? ""
+      : WIN
+        ? `$env:STUDIO_MODEL="${writer.model}"; ` // PowerShell, before the command
+        : `STUDIO_MODEL=${writer.model} `;
+
   // Python 3.11 venv for voice, audio and QA; uv brings its own Python, so none needs to be installed first.
   if (!fs.existsSync(PY)) run("uv", ["venv", "--python", "3.11", ".venv"]);
   const voiceOk = has(PY, ["-c", "import kokoro, librosa, torch"]);
@@ -198,30 +214,19 @@ async function main() {
       );
   }
 
-  const chosen = process.env.STUDIO_MODEL;
-  const writer = chosen
-    ? { model: chosen, gb: 0 }
-    : writerFor({ vramGB: vramGB(), ramGB: os.totalmem() / 2 ** 30, mac: MAC });
-  if (!writer) {
-    stop(
-      "Under 6 GB of memory the full studio won't run: use the mini-studio (README.md, Hardware).",
-    );
-  }
-  const hint =
-    chosen || writer.model === MODEL
-      ? ""
-      : WIN
-        ? `$env:STUDIO_MODEL="${writer.model}"; ` // PowerShell, before the command
-        : `STUDIO_MODEL=${writer.model} `;
-  if (
+  // already pulled models are not asked about again
+  const listed =
+    spawnSync("ollama", ["list"], { encoding: "utf8" }).stdout || "";
+  const toPull = [writer.model, EMBED_MODEL].filter((m) => !listed.includes(m));
+  if (!toPull.length)
+    console.log(`✓ writer ${writer.model} and ${EMBED_MODEL}`);
+  else if (
     await ask(
-      `Download the writer model ${writer.model}${writer.gb ? ` (${writer.gb} GB)` : ""} and ${EMBED_MODEL} (0.3 GB) with Ollama?`,
+      `Download ${toPull.join(" and ")} with Ollama${writer.gb && toPull.includes(writer.model) ? ` (about ${writer.gb} GB)` : ""}?`,
       true,
     )
   ) {
-    const pulled = [writer.model, EMBED_MODEL].every((m) =>
-      run("ollama", ["pull", m]),
-    );
+    const pulled = toPull.every((m) => run("ollama", ["pull", m]));
     if (!pulled)
       console.log(
         "Could not pull the models: start Ollama (ollama serve, or open the app), then run setup again.",
@@ -278,10 +283,25 @@ async function main() {
   }
   if (comfy.found) {
     const gguf = path.join(comfy.dir, "custom_nodes", "ComfyUI-GGUF");
-    if (!fs.existsSync(gguf))
-      run("git", ["clone", "https://github.com/city96/ComfyUI-GGUF", gguf]);
-    // every run, so a failed install is retried (uv skips what is already there)
-    if (!pipReq(comfyPython(comfy.dir), path.join(gguf, "requirements.txt")))
+    if (!fs.existsSync(gguf)) {
+      if (!has("git"))
+        console.log(
+          "git is missing: install it (https://git-scm.com) for the ComfyUI-GGUF node.",
+        );
+      else if (
+        await ask(
+          "Add the ComfyUI-GGUF node (a few MB) that loads the FLUX.2 files?",
+          true,
+        )
+      )
+        run("git", ["clone", "https://github.com/city96/ComfyUI-GGUF", gguf]);
+    }
+    // every run, so a failed install is retried (uv skips what is already there); only into a Python that exists
+    if (
+      fs.existsSync(gguf) &&
+      fs.existsSync(comfyPython(comfy.dir)) &&
+      !pipReq(comfyPython(comfy.dir), path.join(gguf, "requirements.txt"))
+    )
       console.log(
         `ComfyUI-GGUF's packages did not install into ${comfyPython(comfy.dir)}: see README.md, ComfyUI models.`,
       );
