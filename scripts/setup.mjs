@@ -219,6 +219,26 @@ async function main() {
       );
   }
 
+  // Whisper hears the narration for QA's speech checks (7 of the 24); its own venv keeps its pins off the voice stack.
+  const WHISPER = venvPy(path.join(ROOT, ".venv-whisper"));
+  if (has(WHISPER, ["-c", "import faster_whisper"]))
+    console.log("✓ Whisper (QA speech checks)");
+  else if (
+    await ask(
+      "Install Whisper for QA's speech checks (7 of the 24; about 0.5 GB, plus a 460 MB model on first use)?",
+      true,
+    )
+  ) {
+    const ok =
+      (fs.existsSync(WHISPER) ||
+        run("uv", ["venv", "--python", "3.11", ".venv-whisper"])) &&
+      pipReq(WHISPER, "requirements-whisper.txt");
+    if (!ok)
+      console.log(
+        "Whisper did not install: run setup again (until then QA skips its speech checks).",
+      );
+  }
+
   // already pulled models are not asked about again
   const tagged = (m) => (m.includes(":") ? m : `${m}:latest`); // Ollama's name for an untagged model
   const have = (
