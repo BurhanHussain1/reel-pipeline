@@ -445,11 +445,11 @@ export function dropInventedCode(screen, researchText) {
 }
 
 /** Problems new on-screen text can't fix: script-wide errors, and footage that is missing or the wrong one. */
-const NOT_TEXT =
-  /^(script: |footage \S+ (file )?is |"phone-screen" needs |set "footage" |"shows" mentions |'src' public\/.* does not exist)/;
+export const NOT_TEXT =
+  /^(script: |footage \S+ (file )?is |"phone-screen" needs |set "footage" |"shows" mentions |'src' public\/.* does not exist|requires 'src': a screen recording)/;
 
 /** The factProblems message for a number the research doesn't have. */
-const INVENTED = /^"[^"]+" in ".*\) is not in the research$/;
+const INVENTED = /^"[^"]+" in ".*\) is not in the research$/s; // s: the text may hold a line break
 
 /**
  * Invented numbers that survived the retries, inside a list: drop that text, or its whole item, when that
@@ -1531,8 +1531,9 @@ export function fixEnums(screen, example) {
 
 /**
  * Make (or remake) the on-screen content. Default: every scene that has none or a stale one.
- * `all: true` remakes everything; `only: [indexes]` remakes just those; `fixBroken: true` (a revision) also
- * repairs kept scenes that would lock Approve. Reads and writes storyboard.json
+ * `all: true` remakes everything; `only: [indexes]` remakes just those. Without `only`, kept scenes that
+ * would lock Approve are repaired too. `draft: true` (the writer chose the scene types) may swap a scene for the
+ * plain one, and its notes join "Last revision"; else they are "Last Compose". Reads and writes storyboard.json
  * (so any earlier approval no longer matches: the user approves again).
  */
 export async function composeScreens(
@@ -1541,7 +1542,7 @@ export async function composeScreens(
     model = MODEL,
     only = null,
     all = false,
-    fixBroken = false,
+    draft = false,
     log = (m) => process.stderr.write(`${m}\n`),
   } = {},
 ) {
@@ -1562,6 +1563,9 @@ export async function composeScreens(
   ))
     log(`[compose] WARN: ${w}`);
   const research = Object.values(sources).join("\n");
+  const fbPath = path.join(dir, "feedback.json");
+  const { composeChanges, ...feedback } = readJSON(fbPath, {});
+  if (!draft && composeChanges) writeJSON(fbPath, feedback); // "Last Compose" is this run's, even when it changes nothing
 
   const todo = sb.scenes
     .map((s, i) => i)
@@ -1573,7 +1577,7 @@ export async function composeScreens(
           !sb.scenes[i].screen ||
           sb.scenes[i].screenKey !== screenKey(sb.scenes[i]),
     );
-  const kept = fixBroken
+  const kept = !only
     ? checkRenderable(slug, sb, { sources, examples }).perScene
     : [];
   const broken = sb.scenes
@@ -1648,7 +1652,7 @@ export async function composeScreens(
         `[compose] scene ${i + 1}: removed ${n} command line(s) that are not in the docs`,
       );
   }
-  const changes = []; // the review page lists them under "Last revision"
+  const changes = []; // the review page lists them under "Last revision" (draft) or "Last Compose"
   // Invented numbers that survived too: leave them out, or use the scene that needs none.
   for (const i of work) {
     const s = sb.scenes[i];
@@ -1665,7 +1669,7 @@ export async function composeScreens(
       CATALOG.scenes.find((c) => c.id === s.scene)?.family === "metaphor";
     const plainUsed = sb.scenes.filter((x) => x.scene === PLAIN.scene).length;
     if (
-      only || // Recompose: a person chose this scene
+      !draft || // Compose: a person chose these scenes
       !invented() ||
       !light ||
       s.scene === "end-card" ||
@@ -1716,12 +1720,13 @@ export async function composeScreens(
       });
   }
   if (changes.length) {
-    const fbPath = path.join(dir, "feedback.json");
     const fb = readJSON(fbPath, {});
     writeJSON(fbPath, {
       notes: "",
       ...fb,
-      changesMade: [...(fb.changesMade || []), ...changes],
+      ...(draft
+        ? { changesMade: [...(fb.changesMade || []), ...changes] }
+        : { composeChanges: changes }),
     });
   }
   const result = checkRenderable(slug, sb, { sources, examples });

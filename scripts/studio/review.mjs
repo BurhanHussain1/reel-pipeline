@@ -68,13 +68,18 @@ export function problemIsAbout(problem, leafPath, text) {
     return (
       says[1] === key && avoidHits(text, JSON.parse(`[${says[2]}]`)).length > 0
     );
-  const said = /^'(\w+)' (?:repeats|is the example's text \()\s*"([^"]+)"/.exec(
-    problem,
-  );
-  if (said)
-    return (
-      said[1] === key && ` ${plain(text)} `.includes(` ${plain(said[2])} `)
+  const said =
+    /^'(\w+)' (?:repeats|is the example's text \()\s*("(?:[^"\\]|\\.)*")/.exec(
+      problem,
     );
+  if (said) {
+    const needle = plain(JSON.parse(said[2]));
+    return (
+      said[1] === key &&
+      needle !== "" &&
+      ` ${plain(text)} `.includes(` ${needle} `)
+    );
+  }
   // A rule about one slot ("requires 'line'"). In a list it can't tell which item is wrong: the row is marked.
   return !/\d/.test(leafPath) && problem.includes(`'${key}'`);
 }
@@ -313,10 +318,22 @@ ${(() => {
   const hint = brandRequest(fb?.notes)
     ? `<p class="muted">${esc(BRAND_HINT)}</p>`
     : "";
-  if (!fb?.changesMade?.length) return hint;
-  return `${hint}<section><h2>Last revision</h2><p class="muted">You asked: ${esc(fb.notes)}</p>
+  const rows = (list) =>
+    list
+      .map(
+        (c) => `<tr><td>${esc(c.request)}</td><td>${esc(c.change)}</td></tr>`,
+      )
+      .join("");
+  const revision = fb?.changesMade?.length
+    ? `<section><h2>Last revision</h2><p class="muted">You asked: ${esc(fb.notes)}</p>
     <table><tr><th>Request</th><th>What the writer says it changed (check it below)</th></tr>
-    ${fb.changesMade.map((c) => `<tr><td>${esc(c.request)}</td><td>${esc(c.change)}</td></tr>`).join("")}</table></section>`;
+    ${rows(fb.changesMade)}</table></section>`
+    : "";
+  const composed = fb?.composeChanges?.length
+    ? `<section><h2>Last Compose</h2><table><tr><th>Problem</th><th>What Compose changed (check it below)</th></tr>
+    ${rows(fb.composeChanges)}</table></section>`
+    : "";
+  return hint + revision + composed;
 })()}
 ${body}
 </main>

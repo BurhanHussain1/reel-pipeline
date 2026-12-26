@@ -372,7 +372,11 @@ export async function draft(
   );
   if (revise) {
     // What the writer says it changed, per request: shown on the review page, not part of the storyboard.
-    const fb = readJSON(path.join(dir, "feedback.json"), {});
+    // An older "Last Compose" was about the storyboard this revision replaces.
+    const { composeChanges, ...fb } = readJSON(
+      path.join(dir, "feedback.json"),
+      {},
+    );
     writeJSON(path.join(dir, "feedback.json"), {
       ...fb,
       changesMade: raw.changesMade || [],
@@ -529,7 +533,7 @@ export async function draft(
   if (compose) {
     // The on-screen content is part of what the user approves, so it is made now, not after approval.
     try {
-      await composeScreens(slug, { model, log, fixBroken: revise });
+      await composeScreens(slug, { model, log, draft: true });
     } catch (err) {
       log(
         `[draft] WARN: could not make the on-screen content yet (${err.message}). Press Compose on the review page.`,
