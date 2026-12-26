@@ -3024,3 +3024,18 @@ test("a short video gets few scenes and a word budget that fits its length", () 
   }
   assert.match(formatText({ seconds: 8 }), /at most 2 scenes/);
 });
+
+test("the brand kit keeps a logo already in its folder instead of drawing the initial", async () => {
+  const { makeBrandKit } = await import("../brand/brand-kit.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-"));
+  const mark =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#222"/></svg>';
+  fs.writeFileSync(path.join(dir, "logo-mark.svg"), mark);
+  const kit = await makeBrandKit({ name: "Kit Test", outDir: dir });
+  assert.equal(kit.sources.logo, "your file logo-mark.svg");
+  assert.match(kit.logo, /logo\.svg$/);
+  assert.ok(
+    fs.existsSync(path.join(dir, "logo-mark.svg")),
+    "the hand-made mark is never deleted",
+  );
+});

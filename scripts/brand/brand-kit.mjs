@@ -504,10 +504,17 @@ export async function makeBrandKit({
     ...(logo
       ? [{ kind: "file", file: logo, from: `your file ${path.basename(logo)}` }]
       : []),
+    // a logo already in the kit's folder (a hand-made mark, or the last run's) beats a guess from the page
+    ...["logo-mark.svg", "logo.svg", "logo.png"]
+      .map((f) => path.join(dir, f))
+      .filter((f) => fs.existsSync(f))
+      .map((file) => ({
+        kind: "file",
+        file,
+        from: `your file ${path.basename(file)}`,
+      })),
     ...(html ? logoCandidates(html, url) : []),
   ];
-  for (const f of ["logo.svg", "logo.png"])
-    fs.rmSync(path.join(dir, f), { force: true });
   const mark = await saveLogo(cands, url, dir, notes);
   if (!mark)
     notes.push(
