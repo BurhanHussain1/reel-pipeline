@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "project": "parcelwise",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Small online shops save money and time by using Parcelwise to print labels, compare carriers, and automate tracking.",
+    "audience": "Small online shop owners overwhelmed by manual order processing.",
+    "problem": "Being buried in orders, wasting time on shipping logistics, and paying unnecessary carrier fees.",
+    "features": [
+      {
+        "name": "Auto-Order Sync",
+        "detail": "Connect once and every new order shows up ready to ship.",
+        "proofShot": "Connect your shop once and every new order shows up ready to ship.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Carrier Comparison",
+        "detail": "Compare 4 carriers side by side and pick the cheapest rate.",
+        "proofShot": "Compare 4 carriers side by side and pick the cheapest rate.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Batch Printing",
+        "detail": "Print up to 50 labels in one batch.",
+        "proofShot": "Print up to 50 labels in one batch.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Auto Tracking",
+        "detail": "Customers get tracking emails automatically.",
+        "proofShot": "Customers get tracking emails automatically.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "The product handles the whole shipping workflow automatically once connected.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "You can save money by choosing the cheapest carrier without effort.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Friendly, practical, calm premium pace."
+  },
+  "story": {
+    "corePromise": "Connect once, ship in minutes, and pay only postage with Parcelwise.",
+    "message": "Stop being buried in orders. Use Parcelwise to automate shipping, compare carriers instantly, and save money on every label printed.",
+    "hook": "Shop owner overwhelmed by piles of orders and manual work.",
+    "arc": [
+      "Show the pain: owner buried in orders.",
+      "Introduce solution: Connect once, orders ready.",
+      "Show benefits: Compare rates, batch print, auto-tracking.",
+      "Close: Start shipping free."
+    ],
+    "cta": "Start shipping free",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Use 'sky-opener' for name/tagline. Use 'split' or 'object-line' to show before/after efficiency. Keep narration plain and friendly."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "You're buried in orders, stuck on shipping every single one.",
+      "shows": "A shop owner looking stressed at a desk covered in papers and boxes.",
+      "proves": "Visualizes the pain of manual order processing mentioned in the user idea.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Stock footage of a stressed shop owner surrounded by packages."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Connect once to Parcelwise, and every new order appears ready to ship.",
+      "shows": "Sky title card 'Parcelwise' over a calm landscape, transitioning to a UI showing an order appearing instantly.",
+      "proves": "Proves the 'Connect once' feature using the catalog's sky-opener capability for product name and promise.",
+      "scene": "sky-opener",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Compare four carriers side by side and instantly pick the cheapest rate.",
+      "shows": "A UI view showing four carrier options with prices highlighted, cursor selecting the lowest.",
+      "proves": "Proves the 'compare 4 carriers' feature directly from source U1.",
+      "scene": "new",
+      "fit": "adapt",
+      "newSceneNeed": "Screen recording or UI mockup showing a comparison table of 4 carriers."
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "Print up to fifty labels in one batch while customers get tracking emails automatically.",
+      "shows": "A printer outputting multiple labels rapidly, followed by a phone screen showing a tracking email notification.",
+      "proves": "Combines 'batch printing' and 'auto tracking' features from source U1.",
+      "scene": "new",
+      "fit": "adapt",
+      "newSceneNeed": "Footage of printer outputting labels and a phone receiving an email."
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Start shipping free today with Parcelwise.",
+      "shows": "End card with the Parcelwise logo, tagline, and 'Start shipping free' button.",
+      "proves": "Brand sign-off and call to action as per catalog end-card rules.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have stock footage of a stressed shop owner?",
+    "Do we have screen recordings showing the specific UI for carrier comparison?"
+  ]
+}

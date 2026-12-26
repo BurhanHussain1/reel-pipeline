@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "project": "quillnote",
+  "draftedBy": "ollama:gemma4:12b",
+  "findings": {
+    "oneLiner": "Quillnote automatically turns recorded lectures into structured notes and flashcards in under a minute.",
+    "audience": "University students who struggle to keep up with fast-paced lectures and manual note-taking.",
+    "problem": "Students miss key details during lectures and spend hours manually organizing notes and creating study materials.",
+    "features": [
+      {
+        "name": "Auto-Note Generation",
+        "detail": "Converts recorded lectures into clean notes with headings in under a minute.",
+        "proofShot": "A note window showing structured headings and clean text.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Flashcard Conversion",
+        "detail": "Turns notes into flashcards with one tap.",
+        "proofShot": "A flashcard interface or a note being tapped to transform.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Cross-Device Sync",
+        "detail": "Syncs across phone, tablet, and laptop.",
+        "proofShot": "Three devices showing the same note content.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Offline Mode",
+        "detail": "Works offline on the train; syncs when back online.",
+        "proofShot": "A phone showing 'Offline' status while a note is being edited.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Writes clean notes with headings within 1 minute.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Turns notes into flashcards with one tap.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Works offline on the train.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, and reassuring."
+  },
+  "story": {
+    "corePromise": "Quillnote automatically generates structured notes and flashcards from your lecture recordings in under a minute.",
+    "message": "Stop stressing about missing notes and start studying smarter with automated organization.",
+    "hook": "The panic of a missed lecture and the stress of manual note-taking.",
+    "arc": [
+      "From the chaos of a fast lecture to the calm of automated notes.",
+      "From manual study prep to one-tap flashcards."
+    ],
+    "cta": "Get Quillnote free.",
+    "format": "16:9",
+    "targetSec": 30,
+    "styleNotes": "Calm premium pace, narrated. Transition from a high-stress feeling to a serene, organized visual flow."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Missing the lecture?",
+      "shows": "A painted dreamy sky with the question 'Missing the lecture?' typed out, with a glass pill containing the Quillnote logo.",
+      "proves": "Identifies the student's primary pain point immediately.",
+      "scene": "type-sky",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Quillnote turns recorded lectures into structured notes in under one minute.",
+      "shows": "A note window appearing where text is being organized into clear headings automatically.",
+      "proves": "Shows the core promise of automated note generation with headings.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI shot showing a raw transcript transforming into a structured note with bold headings.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "One tap converts those notes into flashcards.",
+      "shows": "A finger tapping a note, which then morphs into a flashcard.",
+      "proves": "Demonstrates the one-tap flashcard conversion feature.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI shot of a note being tapped and changing into a flashcard format.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Your notes sync across phone, tablet, and laptop.",
+      "shows": "Three glass cards sliding over a sky clip showing a phone, tablet, and laptop icons with the same note title.",
+      "proves": "Shows the cross-device synchronization capability.",
+      "scene": "sky-rail",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Work offline on the train. Sync when you are back online.",
+      "shows": "A phone frame showing a note being edited with a small 'Offline' status pill.",
+      "proves": "Demonstrates the offline functionality for commuters.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A screen recording of the app being used while in airplane mode or no signal.",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Structured notes and flashcards in under a minute. Get Quillnote free.",
+      "shows": "The Quillnote logo and name on a dark end card with the text 'Get Quillnote free'.",
+      "proves": "Provides a clear brand sign-off and call to action.",
+      "scene": "logo-draw",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Need high-quality UI recording for the note-to-flashcard transformation to ensure the 'one tap' feel is clear.",
+    "Need screen recording of the app being used while in airplane mode or no signal for scene 5."
+  ]
+}

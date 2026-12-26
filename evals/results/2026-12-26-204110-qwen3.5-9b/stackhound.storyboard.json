@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "project": "stackhound",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Stackhound groups repeated errors, links them to the commit, and alerts in under 30 seconds.",
+    "audience": "Developers who want fast error resolution without noise.",
+    "problem": "Waking up at 3 AM to a pager alert with no context on why an error happened or how to fix it.",
+    "features": [
+      {
+        "name": "Error Grouping",
+        "detail": "Groups repeated errors into one issue.",
+        "proofShot": "Visual of many error logs collapsing into a single grouped item.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Root Cause Linking",
+        "detail": "Links each error to the specific commit that caused it.",
+        "proofShot": "Visual connection line between an error log and a code commit hash.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Fast Alerts",
+        "detail": "Sends alerts to team chat or email in under 30 seconds.",
+        "proofShot": "A timer counting down from 30s while an alert notification appears on a phone screen.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Easy Setup",
+        "detail": "Setup is one line in your config.",
+        "proofShot": "Terminal window showing a single command typed and executed.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Stackhound tells you why an error happened, not just that it happened.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Alerts reach your team in under 30 seconds.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, developer-focused, dark terminal aesthetic."
+  },
+  "story": {
+    "corePromise": "Stackhound instantly tells you why an error happened by grouping logs and linking them to the exact code commit, alerting your team in under 30 seconds.",
+    "message": "Stop guessing at 3 AM. Stackhound groups errors and links them to the commit that caused them.",
+    "hook": "Wake up to a pager at 3 AM with an error you don't understand.",
+    "arc": [
+      "Show the pain: 3 AM alert with no context.",
+      "Introduce the solution: Stackhound groups errors and links to commits.",
+      "Prove speed: Alert sent in under 30 seconds.",
+      "Call to action: Try it free."
+    ],
+    "cta": "Try Stackhound free today.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Dark terminal background. Monospace fonts. Fast cuts matching the '30 seconds' promise. Minimalist UI elements."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "It's 3 AM. Your pager goes off with an error you don't understand.",
+      "shows": "Dark screen. A phone buzzes violently on a nightstand. Close up of a terminal window showing a generic 'Error' message with no details.",
+      "proves": "Sets the scene of the developer's pain point: waking up to an alert without context.",
+      "scene": "type-sky",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Stackhound groups repeated errors into one issue instantly.",
+      "shows": "Terminal view. A stream of identical error logs appears, then rapidly collapses into a single, clean 'Issue #1' card with a count badge.",
+      "proves": "Visually demonstrates the 'grouping' feature mentioned in source U1, reducing noise.",
+      "scene": "terminal",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "It links that error directly to the specific commit that caused it.",
+      "shows": "The single issue card expands. A glowing line connects the error log to a code snippet labeled 'Commit: abc123' in the terminal history.",
+      "proves": "Shows the 'root cause linking' feature from source U1, proving the viewer knows exactly what changed.",
+      "scene": "object-line",
+      "fit": "new",
+      "newSceneNeed": "Use an object metaphor (e.g., a magnet snapping to a key) to represent the link between error and commit, avoiding a second terminal shot.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "And it sends an alert to your team chat in under thirty seconds.",
+      "shows": "A timer overlay counts down from 30. At '0', a notification bubble pops up on a phone screen showing a Slack/Teams message from Stackhound.",
+      "proves": "Proves the 'fast alerts' claim (under 30s) and delivery method (chat/email) from source U1.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A phone screen recording showing a notification appearing after a 30-second timer.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Setup is just one line in your config file.",
+      "shows": "Terminal cursor types a single command: 'stackhound init'. The prompt returns immediately with 'Ready'.",
+      "proves": "Demonstrates the 'one line setup' feature from source U1.",
+      "scene": "terminal",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Get the fix fast. Try Stackhound free today.",
+      "shows": "Dark background with the Stackhound logo and a 'Try Free' button. The text 'Free for 1 project' appears briefly below.",
+      "proves": "Delivers the core promise one last time and provides the call to action from source U1.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage for a phone notification appearing after 30 seconds?"
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "project": "fernly",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Fernly recognizes your plant, sets a seasonal watering schedule, and reminds you when to water it.",
+    "audience": "Homeowners with multiple houseplants who struggle to remember watering schedules or identify plants.",
+    "problem": "Plants die because owners forget to water them or don't know which specific plant needs care right now.",
+    "features": [
+      {
+        "name": "Plant Recognition",
+        "detail": "Take a photo and Fernly recognizes the plant.",
+        "proofShot": "A phone camera view scanning a leafy plant, transitioning to a digital card of that specific plant.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Seasonal Scheduling",
+        "detail": "It adjusts reminders to the season.",
+        "proofShot": "A calendar or schedule view showing different watering dates for the same plant across different seasons.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Reminder System",
+        "detail": "Fernly reminds you when to water each of your plants.",
+        "proofShot": "A notification bubble popping up on a phone screen with the text 'Time to water'.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Capacity",
+        "detail": "Track up to 30 plants.",
+        "proofShot": "A grid view showing many plant cards (implied count) or a counter reaching near 30.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Fernly solves the 'I forgot' problem by automating care based on the specific plant's needs.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "The product adapts to your home environment (seasons) rather than using a static calendar.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Warm, calm, helpful, and light."
+  },
+  "story": {
+    "corePromise": "Fernly turns your wilting plants into healthy ones by automatically recognizing them, adjusting care for the season, and sending you reminders so you never forget to water.",
+    "message": "Stop guessing when to water. Start growing with Fernly.",
+    "hook": "Your plant is wilting because you forgot it needs water today.",
+    "arc": [
+      "Show the problem: a sad, wilting plant on a windowsill.",
+      "Introduce the solution: Fernly recognizes the plant instantly.",
+      "Explain the benefit: It sets a smart, seasonal schedule and reminds you.",
+      "Result: The home is full of healthy, thriving plants.",
+      "Call to action: Grow with Fernly."
+    ],
+    "cta": "Grow with Fernly",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Warm lighting. Start dark/moody for the wilting plant, transition to bright/airing light for healthy plants. Calm pacing."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Your favorite plant is wilting because you forgot it needs water today.",
+      "shows": "A close-up of a sad, drooping houseplant on a windowsill in dim, slightly blue-tinted light. A notification icon appears briefly and fades.",
+      "proves": "Establishes the pain point: forgetting to water leads to wilting. Sets the emotional tone.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A shot of a specific wilting plant in low light to represent the 'forgotten' state."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Just take a photo. Fernly recognizes your plant instantly.",
+      "shows": "A phone camera interface scanning the wilting plant. The screen transitions to show a digital card of that specific plant with its name.",
+      "proves": "Shows the core feature: visual recognition works immediately on real plants.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A screen recording or live-action shot of the app scanning a plant and displaying its ID card."
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "It automatically sets a watering schedule that adjusts to the season.",
+      "shows": "A calendar view on the phone screen. The date changes from winter to summer, and the watering reminder time shifts slightly for the same plant.",
+      "proves": "Demonstrates the 'seasonal adjustment' feature mentioned in sources, proving it's not a static schedule.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI shot showing a calendar with seasonal changes affecting the watering reminder logic."
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "It tracks up to thirty plants and sends you a gentle reminder when it's time.",
+      "shows": "A grid of plant cards filling the screen (showing capacity). A notification pops up on the phone: 'Time to water your Fernly.'",
+      "proves": "Shows the scale (30 plants) and the action (reminders) that solves the forgetting problem.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI shot showing a grid of many plant cards and a push notification appearing."
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Turn your dark windowsill into a bright room full of healthy greenery.",
+      "shows": "The lighting on the windowsill brightens. The previously wilting plant is now upright and vibrant. Other plants appear in the background, all looking lush.",
+      "proves": "Visualizes the result: healthy plants filling the home.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A timelapse or transition shot showing the plant recovering and a room full of healthy plants."
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Grow with Fernly.",
+      "shows": "The product logo 'Fernly' appears on a clean, light background with the tagline below it.",
+      "proves": "Brand sign-off and call to action.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage of the specific app UI scanning a plant? If not, 'new' scenes are required for the recognition and schedule views."
+  ]
+}

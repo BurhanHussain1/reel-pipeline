@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "project": "fernly",
+  "draftedBy": "ollama:gemma4:12b",
+  "findings": {
+    "oneLiner": "Fernly automates plant care by identifying species and creating seasonal watering schedules.",
+    "audience": "Homeowners and plant enthusiasts who struggle to keep their plants alive.",
+    "problem": "People forget to water their plants or don't know the specific needs of different species.",
+    "features": [
+      {
+        "name": "AI Plant Recognition",
+        "detail": "Take a photo and Fernly identifies the plant type.",
+        "proofShot": "A phone screen showing a plant photo being analyzed.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Automated Watering Schedules",
+        "detail": "Sets a schedule and adjusts reminders based on the season.",
+        "proofShot": "A notification or schedule list showing seasonal adjustments.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Multi-plant Tracking",
+        "detail": "Track up to 30 different plants.",
+        "proofShot": "A list of multiple plants in an app interface.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Fernly recognizes plants from photos.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Reminders adjust to the season.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Track up to 30 plants.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Warm, helpful, and premium."
+  },
+  "story": {
+    "corePromise": "Fernly automatically identifies your plants and manages their watering schedules for you.",
+    "message": "Stop guessing and start growing with automated, seasonal plant care.",
+    "hook": "Tired of watching your favorite plants wilt because you forgot to water them?",
+    "arc": [
+      "The struggle of plant care",
+      "The ease of Fernly's automated identification and scheduling"
+    ],
+    "cta": "Grow with Fernly.",
+    "format": "16:9",
+    "targetSec": "25",
+    "styleNotes": "Warm and light rhythm. Calm premium pace."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Plants wilting again?",
+      "shows": "A wilting plant on a windowsill in a sad, dry environment.",
+      "proves": "Visualizes the pain point of plant neglect.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A cinematic shot of a drooping, dry houseplant on a sunlit windowsill.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Take a photo. Fernly identifies the species and sets a watering schedule.",
+      "shows": "A phone screen showing a photo of a plant being identified by the app.",
+      "proves": "Shows the AI recognition and schedule setup from the source.",
+      "scene": "clip",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": "App identifying a plant from a photo"
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Reminders adjust automatically for the season to give plants exactly what they need.",
+      "shows": "A notification list showing 'Spring Schedule' and 'Winter Schedule' adjustments.",
+      "proves": "Shows the seasonal adjustment feature.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI overlay showing a watering reminder changing from 'Weekly' to 'Bi-weekly' for winter.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Keep your entire indoor jungle thriving by tracking up to thirty different plants.",
+      "shows": "A grid of various healthy plants, each with a small checkmark or status icon.",
+      "proves": "Shows the capacity to track 30 plants.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A montage of a home filled with healthy, vibrant green plants.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Fernly automates your plant care. Grow with Fernly.",
+      "shows": "The Fernly logo and the text 'Grow with Fernly' on a clean, light background.",
+      "proves": "Brand sign-off.",
+      "scene": "logo-draw",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have specific footage of the 'photo recognition' UI to use in scene 2?"
+  ]
+}

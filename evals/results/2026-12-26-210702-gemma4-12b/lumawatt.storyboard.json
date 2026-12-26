@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "project": "lumawatt",
+  "draftedBy": "ollama:gemma4:12b",
+  "findings": {
+    "oneLiner": "A smart plug that tracks live power usage and monthly costs per device to help you save money.",
+    "audience": "Homeowners and energy-conscious consumers looking to reduce electricity bills.",
+    "problem": "Difficulty identifying which specific appliances are driving up electricity costs.",
+    "features": [
+      {
+        "name": "Live Power Monitoring",
+        "detail": "Shows live watts and monthly cost for each device.",
+        "proofShot": "App screen showing live watts and cost calculation.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Scheduling",
+        "detail": "Set schedules to automatically switch devices off at night.",
+        "proofShot": "App interface showing a schedule setup.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Easy Setup",
+        "detail": "Works with home Wi-Fi; no hub needed.",
+        "proofShot": "Visual of a plug connecting to a home network.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Shows live watts and monthly cost per device.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Set schedules to switch off at night.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "No hub needed; works with home Wi-Fi.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, and informative."
+  },
+  "story": {
+    "corePromise": "See exactly how much every device costs you in real-time and automate your savings.",
+    "message": "Lumawatt gives you total visibility over your home's energy consumption through live tracking and smart scheduling.",
+    "hook": "Ever wonder which appliance is secretly draining your bank account?",
+    "arc": [
+      "Identify the hidden costs of home electronics.",
+      "Show the Lumawatt solution for tracking and automation.",
+      "Final brand sign-off."
+    ],
+    "cta": "Meet Lumawatt.",
+    "format": "16:9",
+    "targetSec": "25",
+    "styleNotes": "Calm premium pace, dark aesthetic for the opening, transitioning to clean app visuals."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Draining your bank account?",
+      "shows": "A dark living room with various electronics showing glowing standby lights.",
+      "proves": "The visual of multiple standby lights represents the 'hidden' energy waste mentioned in the hook.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Cinematic shot of a dark living room with various electronics (TV, console, speakers) showing glowing standby lights.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "See live watts and monthly costs per device.",
+      "shows": "A mobile app screen showing a device's live wattage and a running dollar amount.",
+      "proves": "The app UI directly displays the 'live watts' and 'monthly cost' promised in the voice line.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Screen recording of the Lumawatt app showing a device's live wattage and monthly cost calculation.",
+      "footage": "APP_LIVE_STATS"
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Track your TV, fridge, or heater in real-time.",
+      "shows": "A mobile app screen showing a list of different devices with their respective costs.",
+      "proves": "The app UI shows multiple devices, proving the ability to see costs for various appliances.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Screen recording of the Lumawatt app showing a dashboard of multiple devices and their costs.",
+      "footage": "APP_DASHBOARD"
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "Automate savings. Switch devices off at night.",
+      "shows": "A mobile app screen showing a schedule being set for a device.",
+      "proves": "Shows the scheduling feature described in the voice line.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Screen recording of the Lumawatt app showing the schedule setup screen.",
+      "footage": "APP_SCHEDULE"
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Connects to home Wi-Fi. No hub needed.",
+      "shows": "A smart plug being plugged into a wall outlet with a clean Wi-Fi connection graphic.",
+      "proves": "Visualizes the 'no hub' and 'home Wi-Fi' ease of use.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A smart plug being plugged into a wall outlet with a clean Wi-Fi connection graphic.",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Track every cost in real-time. Meet Lumawatt.",
+      "shows": "The Lumawatt logo and name on a clean dark background.",
+      "proves": "Final brand sign-off and call to action.",
+      "scene": "logo-draw",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Need high-quality screen recordings for the app interface showing live watts, dashboard, and scheduling.",
+    "Need a clean shot of the physical smart plug for the 'no hub' scene."
+  ]
+}
