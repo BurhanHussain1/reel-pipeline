@@ -3040,6 +3040,24 @@ test("the brand kit keeps a logo already in its folder instead of drawing the in
   );
 });
 
+test("a rerun reuses the logo the last kit chose, with its first source, and never a stale file", async () => {
+  const { makeBrandKit } = await import("../brand/brand-kit.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-"));
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><rect width="20" height="10" fill="#222"/></svg>';
+  fs.writeFileSync(path.join(dir, "logo.svg"), svg);
+  fs.writeFileSync(path.join(dir, "logo.png"), "stale, not a picture");
+  const prev = {
+    logo: "brands/x/logo.svg",
+    sources: { logo: "inline SVG marked logo" },
+  };
+  fs.writeFileSync(path.join(dir, "brand.json"), JSON.stringify(prev));
+  const kit = await makeBrandKit({ name: "Kit Rerun", outDir: dir });
+  assert.equal(kit.sources.logo, "inline SVG marked logo");
+  assert.match(kit.logo, /logo\.svg$/);
+  assert.ok(fs.existsSync(path.join(dir, "logo.png")), "nothing is deleted");
+});
+
 // ---- the writer leaves the GPU before the build ----
 import { unloadModels } from "./ollama.mjs";
 
