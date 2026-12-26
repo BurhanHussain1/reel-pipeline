@@ -27,7 +27,7 @@ reachable from another machine, or a storyboard that can write outside `out/` or
 
 ## Keeping your own data private
 
-- Never commit voice samples (`my_voice.*`, `voices/`), generated audio or video (`public/audio/`,
-  `public/generated/`, `out/`), reference videos or their frames. `.gitignore` covers these.
+- Never commit voice samples (`my_voice.*`, `voices/`), generated audio or video (`public/build/`,
+  `out/`), reference videos or their frames. `.gitignore` covers these.
 - Only clone voices you own or have explicit consent to use.
 - Treat `video.json` files and storyboards from strangers like code: read them before you build them.
