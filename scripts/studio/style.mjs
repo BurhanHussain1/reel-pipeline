@@ -1,3 +1,4 @@
+import { SCENE_OVERHEAD_SEC, WORDS_PER_SEC } from "./copy.mjs";
 /**
  * The reference video's STYLE as numbers the storyboard must follow.
  *
@@ -152,6 +153,16 @@ export function compareToBrief(sb, b, estSec) {
 }
 
 /** The user's own format and length (start --aspect / --seconds), as writer instructions that override any brief. */
+/** The length rule: a scene cap and word budget, since every scene adds a breath on top of its words. */
+export function lengthText(seconds) {
+  const scenes = Math.max(2, Math.floor(seconds / 2.5));
+  const total = Math.max(
+    scenes * 3,
+    Math.round((seconds - scenes * SCENE_OVERHEAD_SEC) * WORDS_PER_SEC),
+  );
+  return `- total length about ${seconds} s (never over by more than 15 %): at most ${scenes} scenes and ${total} spoken words in all (about ${Math.round(total / scenes)} per scene); cut words rather than rush them`;
+}
+
 export function formatText({ format, seconds } = {}) {
   if (!format && !seconds) return "";
   return [
@@ -159,9 +170,7 @@ export function formatText({ format, seconds } = {}) {
     format
       ? `- format ${format}${format === "9:16" ? " (vertical, for phones)" : ""}`
       : "",
-    seconds
-      ? `- total length about ${seconds} s (never over by more than 15 %): about ${Math.round(seconds * 2.2)} spoken words in all; fill it with more scenes, not longer or rushed lines`
-      : "",
+    seconds ? lengthText(seconds) : "",
   ]
     .filter(Boolean)
     .join("\n");
