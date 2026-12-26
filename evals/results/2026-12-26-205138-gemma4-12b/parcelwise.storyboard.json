@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "project": "parcelwise",
+  "draftedBy": "ollama:gemma4:12b",
+  "findings": {
+    "oneLiner": "Parcelwise automates shipping labels and tracking for small shops, letting owners focus on selling instead of logistics.",
+    "audience": "Small online shop owners overwhelmed by manual order fulfillment.",
+    "problem": "Manually processing orders, comparing shipping rates, and sending tracking emails is time-consuming and tedious.",
+    "features": [
+      {
+        "name": "Automatic Order Sync",
+        "detail": "Connect your shop once and every new order appears ready to ship.",
+        "proofShot": "A dashboard showing a list of orders ready for labels.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Carrier Comparison",
+        "detail": "Compare 4 carriers side by side to pick the cheapest rate.",
+        "proofShot": "A comparison table of shipping costs.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Batch Printing",
+        "detail": "Print up to 50 labels in one batch.",
+        "proofShot": "A batch of labels being generated.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Auto Tracking",
+        "detail": "Customers get tracking emails automatically.",
+        "proofShot": "A notification or email confirmation.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Connect once, orders appear ready.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Compare 4 carriers side by side.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Print up to 50 labels in one batch.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Automatic tracking emails.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Friendly, practical, and efficient."
+  },
+  "story": {
+    "corePromise": "Parcelwise automates the entire shipping workflow from order sync to tracking emails so you can stop stressing over logistics.",
+    "message": "Turn hours of manual shipping work into minutes of automated fulfillment.",
+    "hook": "Still spending your evenings manually printing labels and hunting for the cheapest shipping rates?",
+    "arc": [
+      "The struggle of manual fulfillment",
+      "The ease of Parcelwise automation"
+    ],
+    "cta": "Start shipping free.",
+    "format": "16:9",
+    "targetSec": 30,
+    "styleNotes": "Calm premium pace, friendly narration, clear visual contrast between 'messy' manual work and 'clean' automated workflow."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Still spending your evenings manually printing labels and hunting for the cheapest shipping rates?",
+      "shows": "A shop owner looking stressed at a desk covered in papers and a laptop.",
+      "proves": "Relatability to the manual labor of small shop owners.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A shop owner looking overwhelmed by a pile of orders and a laptop in a home office setting.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "With Parcelwise, connect your shop once and every new order appears ready to ship automatically.",
+      "shows": "A clean dashboard showing a list of orders with 'Ready to Ship' status.",
+      "proves": "The automation of order syncing from the shop.",
+      "scene": "clip",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": "Dashboard showing order sync"
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Compare four carriers side by side to instantly pick the cheapest rate for every package.",
+      "shows": "A comparison table showing four different carrier prices for a single shipment.",
+      "proves": "The side-by-side carrier comparison feature.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI screen showing a comparison table of 4 shipping carriers with different prices.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Print up to fifty labels in one batch and let customers get tracking emails automatically.",
+      "shows": "A checklist showing 'Batch Print' and 'Auto-Tracking' being ticked off.",
+      "proves": "Batch printing and automated tracking emails.",
+      "scene": "checklist",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Get your time back. Start shipping free today.",
+      "shows": "The Parcelwise logo and the text 'Start shipping free.'",
+      "proves": "Brand identity and the final call to action.",
+      "scene": "logo-draw",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Need a specific UI recording of the carrier comparison table to ensure accuracy."
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "project": "docklet",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Docklet lets small teams send contracts and collect signatures online.",
+    "audience": "Small teams, freelancers, solopreneurs who need to sign documents quickly without complex software.",
+    "problem": "Printing contracts, running out of ink, waiting for mail, or managing messy paper stacks is slow and wasteful.",
+    "features": [
+      {
+        "name": "Online Signing",
+        "detail": "Upload a PDF, drag signature fields, send it.",
+        "proofShot": "Real screen recording of the app interface showing a PDF with signature fields and a 'Send' action.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "No Account Required",
+        "detail": "Signers can sign on any phone without an account.",
+        "proofShot": "Visual of a generic phone screen showing a signature capture interface, implying ease of use for anyone.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Audit Trail",
+        "detail": "Every signed document gets an audit trail.",
+        "proofShot": "A visual list or timeline appearing next to a document showing 'Opened' and 'Signed' status updates.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Pricing",
+        "detail": "Free for 3 documents a month; Pro is 12 dollars a month.",
+        "proofShot": "A simple card or text overlay displaying the pricing tiers clearly.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "You can replace your messy stack of paper contracts with a single digital upload.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Your signers don't need to download an app or create an account; they just sign on their phone.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Clean, professional, efficient, calm."
+  },
+  "story": {
+    "corePromise": "Docklet turns paper contracts into digital signatures instantly, letting anyone sign from any phone without needing an account.",
+    "message": "Stop wasting ink and time on paper. Start Docklet to send, sign, and track documents online for free.",
+    "hook": "Printed contracts piling up, a pen running dry, the frustration of waiting for mail.",
+    "arc": [
+      "Show the pain of paper (ink out, stacks).",
+      "Introduce Docklet as the digital solution.",
+      "Demonstrate the drag-and-drop workflow and instant signing.",
+      "Highlight the 'no account' benefit and audit trail.",
+      "End with pricing and CTA."
+    ],
+    "cta": "Send your first contract.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with the user idea (paper/pen), transition to clean UI shots. Use 'new' scenes for the specific paper-to-phone transition as no catalog scene perfectly fits the 'running out of ink' metaphor without being a product shot."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Stop wasting ink on stacks of contracts that never get signed.",
+      "shows": "A close-up of a messy stack of printed paper contracts. A pen clicks and runs out of ink. The scene is slightly dim to emphasize the frustration.",
+      "proves": "Establishes the pain point: physical contracts are wasteful and slow.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A cinematic shot of a paper stack and an empty pen, transitioning to a digital interface.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "hook",
+      "say": "Docklet lets you upload a PDF and drag signature fields right into place.",
+      "shows": "A clean, bright screen recording of the Docklet interface. A PDF appears, and a cursor drags a signature field onto a specific spot on the document.",
+      "proves": "Shows the core workflow: easy setup and placement of signatures.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "Screen recording of the Docklet UI showing PDF upload and drag-and-drop signature fields.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Send it out. Your signers can use any phone to sign without creating an account.",
+      "shows": "The screen shows the 'Sent' notification. Then, a shot of a generic smartphone (not branded) displaying the signing interface with a finger tapping to sign.",
+      "proves": "Proves the 'no account' benefit and cross-device compatibility using real app behavior.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "Screen recording showing the 'Sent' state and a generic phone signing flow.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "You see exactly who opened it and who signed it in real time.",
+      "shows": "A sidebar or list view on the desktop showing document status changing from 'Sent' to 'Opened' to 'Signed' with timestamps.",
+      "proves": "Demonstrates the audit trail feature visually.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "UI shot of the dashboard or list view tracking document status changes.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Start with three free documents a month. Upgrade to Pro for twelve dollars.",
+      "shows": "A clean pricing card appears on screen: 'Free: 3 docs/mo' and 'Pro: $12/mo'.",
+      "proves": "Provides the necessary pricing transparency mentioned in sources.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A simple graphic or UI element displaying the pricing tiers.",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Send your first contract today with Docklet.",
+      "shows": "The Docklet logo and the text 'Send your first contract' appear on a clean background, followed by a subtle pulse animation.",
+      "proves": "Delivers the clear call to action as requested in the user idea.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "End card with logo and CTA text.",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have specific screen recording footage for the Docklet UI to use in scenes 2, 3, and 4, or must these be generated as 'new' scenes?",
+    "Is there a specific brand color palette for the 'clean, professional' look required?"
+  ]
+}

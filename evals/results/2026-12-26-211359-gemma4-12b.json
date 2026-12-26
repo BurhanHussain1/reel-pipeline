@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "date": "2026-12-26",
+    "model": "gemma4:12b",
+    "commit": "c9b3b79",
+    "policy_version": "-"
+  },
+  "scores": [
+    {
+      "case": "docklet",
+      "drafted_by": "",
+      "ok": false,
+      "valid_json": false,
+      "scenes": null,
+      "scenes_in_range": false,
+      "unsourced": [],
+      "est_sec": null,
+      "within_length": false,
+      "policy": {},
+      "policy_version": null,
+      "banned_found": [],
+      "seconds": 20.8,
+      "llm_calls": 1,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "error": "draft exited 1: [draft] Writing the storyboard with gemma4:12b (local)\u2026\nstudio: Ollama HTTP 500: {\"error\":\"llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun could potentially allow a malicious user to gain control of this application.: CUDA error: shared object initialization failed\"}\n"
+    }
+  ]
+}

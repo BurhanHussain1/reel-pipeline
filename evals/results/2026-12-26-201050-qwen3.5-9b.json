@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "date": "2026-12-26",
+    "model": "ollama:qwen3.5:9b",
+    "commit": "6d6c629",
+    "policy_version": "1"
+  },
+  "scores": [
+    {
+      "case": "docklet",
+      "drafted_by": "ollama:qwen3.5:9b",
+      "ok": true,
+      "valid_json": true,
+      "scenes": 6,
+      "scenes_in_range": true,
+      "unsourced": [],
+      "est_sec": 32.0,
+      "within_length": true,
+      "policy": {
+        "claims.must_cite_research": "pass",
+        "claims.forbidden_phrases": "pass",
+        "brand.palette": "pass",
+        "length.max_seconds": "pass",
+        "scene.max_words": "pass"
+      },
+      "policy_version": 1,
+      "banned_found": [],
+      "seconds": 272.1,
+      "llm_calls": 3,
+      "tokens_in": 6429,
+      "tokens_out": 2541,
+      "error": ""
+    },
+    {
+      "case": "fernly",
+      "drafted_by": "ollama:qwen3.5:9b",
+      "ok": true,
+      "valid_json": true,
+      "scenes": 6,
+      "scenes_in_range": true,
+      "unsourced": [],
+      "est_sec": 28.0,
+      "within_length": true,
+      "policy": {
+        "claims.must_cite_research": "pass",
+        "claims.forbidden_phrases": "pass",
+        "brand.palette": "pass",
+        "length.max_seconds": "pass",
+        "scene.max_words": "pass"
+      },
+      "policy_version": 1,
+      "banned_found": [],
+      "seconds": 283.2,
+      "llm_calls": 3,
+      "tokens_in": 6347,
+      "tokens_out": 2497,
+      "error": ""
+    },
+    {
+      "case": "lumawatt",
+      "drafted_by": "ollama:qwen3.5:9b",
+      "ok": true,
+      "valid_json": true,
+      "scenes": 5,
+      "scenes_in_range": true,
+      "unsourced": [],
+      "est_sec": 25.0,
+      "within_length": true,
+      "policy": {
+        "claims.must_cite_research": "pass",
+        "claims.forbidden_phrases": "pass",
+        "brand.palette": "pass",
+        "length.max_seconds": "pass",
+        "scene.max_words": "pass"
+      },
+      "policy_version": 1,
+      "banned_found": [],
+      "seconds": 229.0,
+      "llm_calls": 3,
+      "tokens_in": 6069,
+      "tokens_out": 1926,
+      "error": ""
+    },
+    {
+      "case": "parcelwise",
+      "drafted_by": "ollama:qwen3.5:9b",
+      "ok": true,
+      "valid_json": true,
+      "scenes": 5,
+      "scenes_in_range": true,
+      "unsourced": [],
+      "est_sec": 25.0,
+      "within_length": true,
+      "policy": {
+        "claims.must_cite_research": "pass",
+        "claims.forbidden_phrases": "pass",
+        "brand.palette": "pass",
+        "length.max_seconds": "pass",
+        "scene.max_words": "pass"
+      },
+      "policy_version": 1,
+      "banned_found": [],
+      "seconds": 210.8,
+      "llm_calls": 3,
+      "tokens_in": 6026,
+      "tokens_out": 1807,
+      "error": ""
+    }
+  ]
+}

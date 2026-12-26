@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "project": "lumawatt",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Smart plugs that show live watts and monthly cost for every device.",
+    "audience": "Homeowners wanting to track energy usage and save money without complex hubs.",
+    "problem": "Standby lights glow at night, wasting power; users don't know the real cost or how to automate it.",
+    "features": [
+      {
+        "name": "Live Watt Tracking",
+        "detail": "Shows real-time power consumption for connected devices.",
+        "proofShot": "App interface displaying live watts on a device card.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Cost Calculation",
+        "detail": "Calculates and displays the monthly cost of each device.",
+        "proofShot": "App interface showing monthly cost alongside wattage.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Scheduling",
+        "detail": "Allows users to set schedules for devices to switch off at night.",
+        "proofShot": "App interface showing a schedule setting turning a device off.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Wi-Fi Connectivity",
+        "detail": "Works with existing home Wi-Fi without needing a hub.",
+        "proofShot": "Text or icon indicating 'No Hub Needed' or standard Wi-Fi connection.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "You can see exactly how much power each device uses and its cost.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Automate your home to switch devices off at night via the app.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, factual."
+  },
+  "story": {
+    "corePromise": "Meet Lumawatt, the smart plug that shows you exactly how much power and money each device uses, so you can automate them to turn off at night without needing a hub.",
+    "message": "Stop guessing your energy waste. See live watts and costs. Automate savings.",
+    "hook": "Dark room filled with glowing standby lights; voiceover asks about the cost of those lights.",
+    "arc": [
+      "Show the problem: glowing lights in a dark room representing wasted power.",
+      "Introduce the solution: Lumawatt app showing live watts and costs.",
+      "Demonstrate control: Setting a schedule to turn devices off.",
+      "Close: Brand sign-off and call to action."
+    ],
+    "cta": "Meet Lumawatt.",
+    "format": "16:9",
+    "targetSec": 25,
+    "styleNotes": "Calm premium pace. Dark lighting for the problem scene, bright clear UI for the solution scenes."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Open on a dark room full of glowing standby lights.",
+      "shows": "A dark living room scene with multiple small lights glowing from electronics (TVs, consoles).",
+      "proves": "Establishes the problem: invisible energy waste in a dark home.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A stock footage or generated clip of a dark room with glowing standby lights.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Meet Lumawatt. Plug it in and see the live watts and monthly cost instantly.",
+      "shows": "The app interface on a phone screen showing a device card with 'Live Watts' and '$ Cost' numbers.",
+      "proves": "Shows the core promise: visibility of power usage and cost without needing complex setup.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A screen recording or high-quality render of the Lumawatt app interface showing wattage and cost metrics.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Set a simple schedule so your devices switch off automatically at night.",
+      "shows": "The app UI displaying a timeline or toggle switch labeled 'Schedule' set to 'Off' for the evening hours.",
+      "proves": "Demonstrates the automation feature that saves energy and money.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A screen recording or render of the scheduling interface within the app.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "It works with your home Wi-Fi. No extra hub is needed.",
+      "shows": "A small icon or text badge on the app screen reading 'Wi-Fi Connected' or 'No Hub'.",
+      "proves": "Confirms ease of installation and compatibility with existing networks.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A UI element highlighting Wi-Fi connectivity or a 'No Hub' badge.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Meet Lumawatt. See your power. Save your money.",
+      "shows": "The product mark drawn on a dark end card with the word 'Lumawatt' and a subtle glow.",
+      "proves": "Brand sign-off and final call to action.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "End card graphic with product logo and tagline.",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have specific footage of the app interface to use for scenes 2, 3, and 4?",
+    "Are there stock assets available for a 'dark room with glowing lights' scene?"
+  ]
+}

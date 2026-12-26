@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "project": "quillnote",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Quillnote turns lecture recordings into clean, headed notes and flashcards in under a minute.",
+    "audience": "University students who miss lectures or struggle to organize handwritten notes.",
+    "problem": "Missing a lecture leaves you without notes; manual transcription takes too long and disorganized text is hard to study from.",
+    "features": [
+      {
+        "name": "AI Transcription & Summarization",
+        "detail": "Record a lecture and get clean notes with headings within 1 minute.",
+        "proofShot": "file-meter (metaphor)",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Flashcard Generation",
+        "detail": "Turns notes into flashcards with one tap.",
+        "proofShot": "tile-line (metaphor)",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Cross-Platform Sync",
+        "detail": "Notes sync across phone, tablet and laptop; works offline on the train.",
+        "proofShot": "orb-agents (metaphor)",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "The app saves time by creating structured notes instantly after a lecture ends.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Students can study effectively even without internet access during commutes.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, reassuring."
+  },
+  "story": {
+    "corePromise": "Quillnote turns your lecture recordings into clean, headed notes and flashcards in under a minute, so you never miss a class again.",
+    "message": "Stop stressing about missed lectures. Record, get clean notes with headings instantly, create flashcards, and sync across devices. Even offline on the train, then sync when back online. Free for 10 lectures a month.",
+    "hook": "What if you never had to panic after missing a lecture?",
+    "arc": [
+      "Show the panic of a missed class, introduce Quillnote as the solution.",
+      "Demonstrate instant note generation and flashcard creation.",
+      "Explain offline syncing for commuting students.",
+      "End with the free offer."
+    ],
+    "cta": "Get Quillnote free",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Use metaphor scenes (file-meter, tile-line) to visualize 'clean notes' and 'flashcards' since no UI footage exists. Keep narration plain and reassuring."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Missed the lecture? Don't panic.",
+      "shows": "A dark, slightly chaotic scene representing a student realizing they missed class (metaphor), transitioning to a calm light card with Quillnote name and tagline.",
+      "proves": "Sets up the pain point of missing lectures and introduces the product as the immediate solution.",
+      "scene": "end-card",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Record a lecture. Within one minute, you have clean notes with headings.",
+      "shows": "A glass file card where the size counter jumps up rapidly while a second meter stays at zero, labeled 'On disk: Zero bytes' to imply speed and efficiency.",
+      "proves": "Visualizes the 'within 1 minute' claim using the product's own metaphor of storage vs. processing speed.",
+      "scene": "file-meter",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Tap once. Your messy text becomes study-ready flashcards instantly.",
+      "shows": "A big centered line 'Your notes become flashcards' with six glass tiles drifting around it, labeled 'Flashcards', 'One Tap', 'Study Ready'.",
+      "proves": "Uses the product's own nouns to make the claim concrete without needing a UI screenshot.",
+      "scene": "tile-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Works offline on the train. Syncs perfectly when you get back online.",
+      "shows": "A glass orb carrying 'Quillnote' with chips orbiting it labeled 'Phone', 'Tablet', 'Laptop', and 'Train'.",
+      "proves": "Shows multiple devices working together through one product, proving the sync capability metaphorically.",
+      "scene": "orb-agents",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Get Quillnote free today. Never miss a class again.",
+      "shows": "A light card with the product mark, name 'Quillnote', tagline, and the text 'Free for 10 lectures'.",
+      "proves": "Delivers the brand sign-off and the specific offer mentioned in the user idea.",
+      "scene": "end-card",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": []
+}
