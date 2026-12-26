@@ -2,6 +2,9 @@
 
 **Make a launch video for your product on your own computer. Free, every time.**
 
+Status: early (v0.3), tested on one Windows 11 laptop with an 8 GB NVIDIA card. NollaFrame is the project's name;
+`reel-pipeline` is the repo.
+
 > Want the technical details: how it works, every command, the hardware table, the studio API and guardrails?
 > Read the **[detailed README](../README.md)** (the README you get when you clone).
 
@@ -9,7 +12,8 @@
   <a href="media/launch-2.mp4"><img src="media/launch-2.webp" alt="NollaFrame launch film: watch parts close into a watch, a coin spins on a desk, and the NollaFrame logo ends it" width="720"></a>
 </p>
 
-<p align="center"><a href="https://reh1t.github.io/reel-pipeline/">See more example videos</a></p>
+<p align="center">NollaFrame's launch film: a coding agent built it with the repo's motion kit and a local voice, not the
+one-command studio below. <a href="https://reh1t.github.io/reel-pipeline/">See more example videos</a></p>
 
 ## What it does
 
@@ -25,7 +29,8 @@ You tell it about your product and the kind of video you want. It:
 - **$0 per video.** Everything runs on your computer. No subscriptions, no accounts, no API keys.
 - **You stay in charge.** Nothing is made until you approve the script.
 - **True claims only.** A number it can't find in your product's facts is blocked.
-- **Open source.** Free to use, read and change (MIT).
+- **Open source.** The code is MIT. Videos render with Remotion, which is source-available: free for individuals
+  and companies of up to 3 people.
 
 ## Try it
 
@@ -51,8 +56,12 @@ Your browser opens with the script and a picture of every scene. Press **Approve
 
 ## Questions
 
-- **Is it really free?** Yes. You need the computer and the electricity, nothing else. (Companies of more than 3
-  people need a [Remotion licence](https://www.remotion.dev/docs/license) for the video engine.)
+- **Is it really free?** For individuals and companies of up to 3 people, yes: you need the computer and the
+  electricity, nothing else. Larger companies need a [Remotion licence](https://www.remotion.dev/docs/license) for
+  the video engine.
+- **Can an AI agent approve for me?** Only if you give it time-limited permission. The approve step is a guardrail
+  and an audit log for agents that follow the rules, not a sandbox: a program with full access to your computer
+  could get around it.
 - **Does my product data leave my computer?** No. It only reads your product's web page.
 - **Something broke?** [Open an issue](https://github.com/Reh1t/reel-pipeline/issues/new/choose): it helps everyone.
 

@@ -57,7 +57,7 @@ is measured before anyone calls it good.
 
 | Principle | What it means in the code |
 | --- | --- |
-| A person approves first | Only the approve page approves, unless the person grants a time-limited delegation; then an agent's approval runs the same checks and is logged as the agent's (`approve_delegated`). |
+| A person approves first | Only the approve page approves, unless the person grants a time-limited delegation; then an agent's approval runs the same checks and is logged as the agent's (`approve_delegated`). A guardrail and audit trail for cooperative agents, not a sandbox: a process with your user's shell access can read the page's token. |
 | Facts come from the research | A spoken or on-screen number that isn't in the project's research blocks the edit. |
 | Every scene proves its line | The writer picks scenes from a catalog that says what each one can show and prove. |
 | Quality is measured, not claimed | Every build ends with QA: voice/SFX/music stems and 24 measured checks, pass/warn/fail, saved in `qa/report.md`. |
@@ -476,7 +476,8 @@ How the parts fit is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), and why 
   results don't count. CI enforces the limit.
 - **Test first.** The failing test lands with the change. Risky logic is mutation-checked: we break it on
   purpose and confirm that a test fails.
-- **Two AI reviewers on every PR:** Claude Code Review (automatic) and CodeRabbit (its rules are in
+- **Two AI reviewers on PRs:** Claude Code Review (automatic on branches of this repo; it can't run on forks, so a
+  maintainer reviews those) and CodeRabbit (its rules are in
   [`.coderabbit.yaml`](./.coderabbit.yaml)). Every finding gets a fix or a written reason.
 - **A typed core.** `studio_api/` runs mypy `--strict`. Files, events and API responses are Pydantic
   models, and JSON schemas for the files live in `studio_api/schema/`.
