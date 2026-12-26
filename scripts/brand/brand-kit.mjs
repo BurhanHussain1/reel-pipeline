@@ -317,6 +317,36 @@ function py(...args) {
   return JSON.parse(r.stdout);
 }
 
+/**
+ * Logos already in the kit's folder: the one the previous brand.json named (with the source it first came from), or,
+ * when it names none, a logo.svg / logo.png someone put there. `mine` is true when it was the user's own file, which
+ * beats the page's guesses; a logo the page gave last time only comes after them.
+ */
+function savedLogo(dir) {
+  let prev = null;
+  try {
+    prev = JSON.parse(fs.readFileSync(path.join(dir, "brand.json"), "utf8"));
+  } catch {
+    // no kit yet, or not JSON: only files put in the folder by hand count
+  }
+  if (typeof prev?.logo === "string") {
+    const file = path.join(dir, path.basename(prev.logo));
+    if (!fs.existsSync(file)) return { list: [], mine: false };
+    const from = prev.sources?.logo || `the kit's saved ${path.basename(file)}`;
+    const list = [{ kind: "file", file, from, keyed: prev.sources?.logoKeyed }];
+    return { list, mine: /^your file/.test(from) };
+  }
+  const list = ["logo.svg", "logo.png"]
+    .map((f) => path.join(dir, f))
+    .filter((f) => fs.existsSync(f))
+    .map((file) => ({
+      kind: "file",
+      file,
+      from: `your file ${path.basename(file)}`,
+    }));
+  return { list, mine: true };
+}
+
 /** Save the first usable logo. SVGs are kept as they are; pictures are cut out (pixels.py logo). */
 async function saveLogo(cands, base, dir, notes) {
   for (const c of cands) {
@@ -365,7 +395,7 @@ async function saveLogo(cands, base, dir, notes) {
           file: "logo.png",
           aspect: r.aspect,
           colors: r.colors.filter((x) => x.share >= 0.05).map((x) => x.hex),
-          keyed: r.keyed,
+          keyed: c.keyed ?? r.keyed, // a reused logo.png was keyed on the run that saved it
           from: c.from,
         };
       } catch (err) {
@@ -500,14 +530,25 @@ export async function makeBrandKit({
       html,
     )?.[1] || "";
 
+  const saved = savedLogo(dir);
   const cands = [
     ...(logo
       ? [{ kind: "file", file: logo, from: `your file ${path.basename(logo)}` }]
       : []),
+    // a hand-made mark in the kit's folder beats a guess from the page
+    ...(fs.existsSync(path.join(dir, "logo-mark.svg"))
+      ? [
+          {
+            kind: "file",
+            file: path.join(dir, "logo-mark.svg"),
+            from: "your file logo-mark.svg",
+          },
+        ]
+      : []),
+    ...(saved.mine ? saved.list : []),
     ...(html ? logoCandidates(html, url) : []),
+    ...(saved.mine ? [] : saved.list), // a logo the page gave last time: only if the page gives none now
   ];
-  for (const f of ["logo.svg", "logo.png"])
-    fs.rmSync(path.join(dir, f), { force: true });
   const mark = await saveLogo(cands, url, dir, notes);
   if (!mark)
     notes.push(
