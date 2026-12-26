@@ -14,7 +14,7 @@
 import { generate } from "./ollama.mjs";
 import { extractJson } from "./json.mjs";
 import { MODEL } from "./config.mjs";
-import { MIN_TAIL_SEC, WORDS_PER_SEC, words } from "./copy.mjs";
+import { MIN_TAIL_SEC, SCENE_MIN_SEC, WORDS_PER_SEC, words } from "./copy.mjs";
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -732,7 +732,7 @@ export const contentId = (v) =>
 export const estSpeechSec = (say) => words(say) / WORDS_PER_SEC;
 /** Shortest length a scene's fixed timeline works at; a shorter one crashes the renderer (finder-info at 2.7 s did). */
 export const minSecFor = (sceneId) =>
-  CATALOG.scenes.find((c) => c.id === sceneId)?.minSec ?? 3.0;
+  CATALOG.scenes.find((c) => c.id === sceneId)?.minSec ?? SCENE_MIN_SEC;
 /** Seconds the scene will run: voice + pause (voice.py), with the pause raised to reach the scene's minimum. */
 export function sceneSeconds(scene, example) {
   const basePause = Number(scene.pauseAfterSec ?? example?.pauseAfterSec ?? 0);

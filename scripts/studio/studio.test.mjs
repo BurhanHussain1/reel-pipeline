@@ -964,6 +964,7 @@ import {
   copyLint,
   narrationSec,
   rawNumbers,
+  SCENE_MIN_SEC,
   SCENE_OVERHEAD_SEC,
   WORDS_PER_SEC,
 } from "./copy.mjs";
@@ -3016,6 +3017,10 @@ test("a short video gets few scenes and a word budget that fits its length", () 
       Math.abs(est - sec) <= sec * 0.15,
       `${sec} s budget reads ${est.toFixed(1)} s`,
     );
+    assert.ok(
+      n * SCENE_MIN_SEC <= sec,
+      `${n} scenes cannot render in ${sec} s`,
+    );
   }
-  assert.match(formatText({ seconds: 8 }), /at most 3 scenes/);
+  assert.match(formatText({ seconds: 8 }), /at most 2 scenes/);
 });
