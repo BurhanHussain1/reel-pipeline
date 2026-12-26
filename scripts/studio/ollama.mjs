@@ -17,6 +17,29 @@ export const OLLAMA = process.env.OLLAMA_HOST
   : "http://127.0.0.1:11434";
 
 /** The hottest NVIDIA GPU in °C, or null with no NVIDIA GPU or no nvidia-smi. */
+/**
+ * Unload every model Ollama holds, so the voice, ComfyUI and Remotion get the whole GPU (Ollama keeps a model
+ * loaded for 5 minutes after its last call). Best effort: an Ollama that isn't running has nothing loaded.
+ */
+export async function unloadModels() {
+  try {
+    const ps = await fetch(`${OLLAMA}/api/ps`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    const { models = [] } = await ps.json();
+    for (const { name } of models)
+      await fetch(`${OLLAMA}/api/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: name, keep_alive: 0 }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    return models.map((m) => m.name);
+  } catch {
+    return [];
+  }
+}
+
 export async function gpuTemp(cmd = "nvidia-smi") {
   try {
     const { stdout } = await promisify(execFile)(

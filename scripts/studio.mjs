@@ -43,6 +43,7 @@ import {
 } from "./studio/project.mjs";
 import { openReview } from "./studio/review.mjs";
 import { MODEL } from "./studio/config.mjs";
+import { unloadModels } from "./studio/ollama.mjs";
 import { makeVideoScript } from "./studio/videoscript.mjs";
 import { storyboardHash } from "./studio/storyboard.mjs";
 import { loadFormat } from "./studio/formats.mjs";
@@ -139,6 +140,7 @@ async function build(slug) {
   // so a forged approval.json builds nothing; then the lock, before any file changes.
   auditLog(["check", slug]);
   lockOrExit(); // held through make and QA: both read public/build/, which the next build overwrites
+  await unloadModels(); // the writer's GPU memory goes to the voice and ComfyUI
   let meta = readJSON(path.join(dir, "video.meta.json"));
   if (
     !readJSON(path.join(dir, "video.json")) ||
@@ -547,6 +549,7 @@ async function main() {
     }
     case "preview": {
       const slug = need(slugArg, "<slug>");
+      await unloadModels();
       await renderPreviews(slug, {
         only:
           args.scene && args.scene !== true ? [Number(args.scene) - 1] : null,
