@@ -62,6 +62,10 @@ function firstExisting(paths) {
 
 /** The range in package.json "engines": 22.18 or newer in the 22 line, or 24 and up. */
 /** The voice and audio stack, checked by doctor and by setup (which installs it when any is missing). */
+/** Rows that stop a video: required tools and the writer. Images (ComfyUI) only matter for looks that generate them. */
+export const blockingRows = (rows) =>
+  rows.filter((r) => !r.ok && (r.level === "required" || r.level === "writer"));
+
 export const VOICE_IMPORTS =
   "kokoro, librosa, soundfile, numpy, scipy, PIL, pyloudnorm, torch";
 
@@ -366,7 +370,7 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
     "faster-whisper (reference transcript, QA words)",
     fw.ok,
     fw.ok ? ".venv-whisper" : "missing",
-    "python -m venv .venv-whisper, then .venv-whisper python -m pip install -r requirements-whisper.txt",
+    "npm run setup (it asks to install Whisper; QA's 7 speech checks skip without it)",
   );
 
   const mark = (r) => (r.ok ? "✓" : r.level === "optional" ? "·" : "✗");
@@ -378,11 +382,12 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
       );
     }
   }
-  const blocking = rows.filter((r) => !r.ok && r.level !== "optional");
+  const blocking = blockingRows(rows);
+  const noImages = rows.some((r) => !r.ok && r.level === "images");
   log(
     blocking.length
       ? `\n${blocking.length} problem(s) to fix before making a video.`
-      : "\nReady: everything runs locally, $0 per video.",
+      : `\nReady: everything runs locally, $0 per video.${noImages ? "\nImages aren't set up: the default look works; --look metaphor and generated images need ComfyUI (run npm run setup again)." : ""}`,
   );
   return { rows, ready: blocking.length === 0 };
 }

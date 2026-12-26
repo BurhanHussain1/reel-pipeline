@@ -3219,3 +3219,20 @@ test("findBrowser knows snap Chromium on Linux and Chromium.app on macOS", () =>
       p,
     );
 });
+
+test("missing ComfyUI doesn't block a video; a missing writer or tool does", async () => {
+  const { blockingRows } = await import("./doctor.mjs");
+  const row = (level, ok) => ({ level, ok, name: level });
+  assert.deepEqual(
+    blockingRows([
+      row("images", false),
+      row("optional", false),
+      row("required", true),
+    ]),
+    [],
+  );
+  assert.equal(
+    blockingRows([row("writer", false), row("required", false)]).length,
+    2,
+  );
+});
