@@ -2811,7 +2811,7 @@ test("a revision replaces a scene that only works with an invented number", asyn
       root,
       `import { composeScreens } from "./compose.mjs";
        const own = await composeScreens("acme-notes", { model: "m", only: [0], log() {} });
-       const r = await composeScreens("acme-notes", { model: "m", fixBroken: true, log() {} });
+       const r = await composeScreens("acme-notes", { model: "m", draft: true, log() {} });
        console.log(JSON.stringify([own.left.length, r.left]));`,
       {
         OLLAMA_HOST: `127.0.0.1:${server.address().port}`,
@@ -2843,6 +2843,81 @@ test("a revision replaces a scene that only works with an invented number", asyn
   } finally {
     server.close();
   }
+});
+
+test("Compose keeps the scene types a person picked, picks up a repair, and keeps its notes out of Last revision", async () => {
+  let fixed = false;
+  let asked = 0;
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      asked++;
+      const answer = fixed
+        ? { ...METER, file: { ...METER.file, size: "Audio" } }
+        : METER;
+      res.end(
+        JSON.stringify({ response: JSON.stringify(answer), done: true }) + "\n",
+      );
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const env = {
+    OLLAMA_HOST: `127.0.0.1:${server.address().port}`,
+    STUDIO_GPU_MAX_C: "999",
+  };
+  const compose = (root, opts) =>
+    inProjects(
+      root,
+      `import { composeScreens } from "./compose.mjs";
+       await composeScreens("acme-notes", { model: "m", log() {}, ...${JSON.stringify(opts)} });`,
+      env,
+    );
+  try {
+    // the model can't fix the invented size: a plain Compose and --all still keep the person's file-meter
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "picked-"));
+    const dir = sizelessProject(root);
+    await compose(root, {});
+    assert.ok(asked > 0, "the kept scene with a problem is tried again");
+    await compose(root, { all: true });
+    const sb = readJSON(path.join(dir, "storyboard.json"));
+    assert.equal(sb.scenes[0].scene, "file-meter");
+    // a repair that works: its note is the Compose's own, not the revision's
+    fixed = true;
+    const root2 = fs.mkdtempSync(path.join(os.tmpdir(), "repair-"));
+    const dir2 = sizelessProject(root2);
+    const rows = [{ request: "shorter hook", change: "Shorter now" }];
+    writeJSON(path.join(dir2, "feedback.json"), {
+      notes: "shorter hook",
+      changesMade: rows,
+    });
+    await compose(root2, {});
+    const fb = readJSON(path.join(dir2, "feedback.json"));
+    assert.deepEqual(fb.changesMade, rows);
+    assert.match(fb.composeChanges[0].change, /"45 MB footage"/);
+    const page = await inProjects(
+      root2,
+      `import { renderReview } from "./review.mjs"; console.log(renderReview("acme-notes"));`,
+    );
+    assert.match(page, /Last Compose[\s\S]*45 MB footage/);
+    assert.doesNotMatch(
+      page.split("Last Compose")[0],
+      /45 MB footage<\/td>/,
+      "not under Last revision",
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test("a scene that only misses its footage file is not sent to the writer", async () => {
+  const { NOT_TEXT } = await import("./compose.mjs");
+  assert.ok(
+    NOT_TEXT.test(
+      "requires 'src': a screen recording or screenshot under public/.",
+    ),
+  );
+  assert.ok(!NOT_TEXT.test("requires 'line': at most 9 words."));
 });
 
 test("a locked Approve button says how many things to fix and leads to them", async () => {
@@ -2906,6 +2981,8 @@ test("removing invented numbers keeps the other tiles and never leaves a tile wi
   ]);
   // two numbers in one name: dropping only the name would swap them for a missing name
   assert.deepEqual(run([one, { name: "7 of 8" }], "7 of 8"), [one]);
+  // a text typed with a line break is still found
+  assert.deepEqual(run([one, { name: "7 of\n8" }], "7 of\n8"), [one]);
 });
 
 test("a repair may not move its problem to a scene that was fine", async () => {
@@ -2935,6 +3012,14 @@ test("only the text a problem is about is marked on the review page", async () =
   const line = "requires 'line': at most 9 words.";
   assert.ok(problemIsAbout(line, "line", "A long line"));
   assert.ok(!problemIsAbout(line, "file.size", "45 MB"));
+  // the example's text is JSON-quoted: read all of it, quotes inside included
+  const ex = (t) =>
+    `'note' is the example's text (${JSON.stringify(t)}): write it for this scene, or leave it out if it is optional`;
+  const quoted = ex('Save 5 "quick" files');
+  assert.ok(problemIsAbout(quoted, "tiles.0.note", 'Save 5 "quick" files'));
+  assert.ok(!problemIsAbout(quoted, "tiles.1.note", "Save 5 apples"));
+  assert.ok(problemIsAbout(ex('"Fast" notes'), "note", '"Fast" notes'));
+  assert.ok(!problemIsAbout(ex('""'), "note", "Summary"));
 });
 
 test("an object prompt never asks the image model for words on the object", async () => {
