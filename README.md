@@ -182,6 +182,9 @@ Projects live in `out/projects/<slug>/` (not in git).
 | `.venv-whisper` with `requirements-whisper.txt` | reference transcripts, QA word timing | optional |
 | `requirements-voice.txt` in `.venv` | Chatterbox (cloned or expressive voice) and Qwen3-TTS | optional |
 
+Only want to contribute code, with no GPU? The [dev container](./CONTRIBUTING.md#dev-container-any-os-no-gpu)
+has Node, Python, uv and ffmpeg ready, and runs every check and CPU render.
+
 **Python venv (Windows):**
 ```powershell
 py -3.11 -m venv .venv

@@ -30,6 +30,29 @@ You can work on scenes, the storyboard logic and the validator with only Node in
 Python, GPU or models. For voice, assets and full builds, follow the
 [Prerequisites](./README.md#prerequisites) in the README.
 
+### Dev container (any OS, no GPU)
+
+Have Docker? Open the repo in VS Code and pick **Reopen in Container** (Dev Containers extension), or start a
+GitHub Codespace. The container (`.devcontainer/`) has Node 24, Python 3.11, uv and ffmpeg, plus the libraries
+Remotion's headless Chrome needs. On first start it runs `npm ci`, downloads Remotion's browser and runs
+`uv sync --extra dev`. `node_modules` and `.venv` live in Docker volumes, so your own checkout's copies are
+left alone. Then every check below works, and so does a CPU render:
+
+```bash
+node scripts/ci/render-smoke.mjs                       # 2 s of an example at 270p, the CI smoke render
+npx remotion still Reel out/stills/check.png --frame=60  # one full-size frame
+npm run dev                                              # Remotion Studio on forwarded port 3000
+```
+
+Not in the container, on purpose: Ollama (storyboard writer), ComfyUI/FLUX (generated images), Blender and the
+CUDA voices (Chatterbox, Qwen3-TTS). It has no GPU access. Kokoro runs on CPU if you add it yourself
+(a large download, about 1 GB):
+
+```bash
+uv pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+uv pip install -r requirements.txt
+```
+
 ## Checks before a pull request
 
 ```bash
