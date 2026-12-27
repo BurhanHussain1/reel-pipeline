@@ -93,6 +93,23 @@ if (!opts.noVoice) {
   ]);
 }
 
+// product-assemble scenes play Blender frames: render them once (cached; smaller for --quick/--draft).
+const resolvedScript = JSON.parse(readFileSync(resolved, "utf8"));
+if ((resolvedScript.scenes || []).some((s) => s?.type === "product-assemble")) {
+  run(
+    "blender",
+    process.execPath,
+    [
+      join(ROOT, "scripts/studio/blender-clips.mjs"),
+      "--resolved",
+      resolved,
+      "--quality",
+      opts.quick ? "quick" : opts.draft ? "draft" : "full",
+    ],
+    "3D product clip render failed: see the lines above.",
+  );
+}
+
 // Always resolve assets: a cache lookup when nothing changed; skipping it leaves CSS placeholders.
 step(2, "Generating & caching local AI visual assets (FLUX.2 / LTX-Video)...");
 run("assets", py, [

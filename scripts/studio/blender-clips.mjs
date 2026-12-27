@@ -2,10 +2,23 @@
  * Plan the product-assemble scenes' Blender clips (pipeline/blender/parts_assemble.py): the frame range,
  * the canvas size, and a cache key over the model, words, axis, timing, canvas, quality and pipeline
  * scripts, so a clip renders once and its numbered PNG frames are reused while those stay the same.
+ * CLI (--resolved FILE, --quality full|draft|quick): render missing clips (Blender 4.2+; a cache hit needs
+ * none) and patch the resolved script with clip, fps, first and last.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  blenderArgs,
+  findBlender,
+  missingBlenderMessage,
+  missingFrames,
+  parseShot,
+  verdict,
+} from "../motion/blender.mjs";
 import { ROOT } from "./project.mjs";
 
 const FPS = 30; // src/theme.ts REEL_FPS
@@ -195,4 +208,201 @@ export function clipCacheReady(dir, manifestPath, { hash, frames }) {
     if (!st.isFile() || st.size <= 0 || st.size !== want) return false;
   }
   return true;
+}
+
+function clearOrphanFrames(dir) {
+  // Blender refuses a folder with PNGs but no shot.json (another version); clear that half-state.
+  for (const name of fs.readdirSync(dir)) {
+    if (
+      /^\d+\.png$/.test(name) ||
+      name === "rendering.png" ||
+      name === "shot.json"
+    )
+      fs.rmSync(path.join(dir, name), { force: true });
+  }
+}
+
+function dropChangedFrames(dir, manifestPath) {
+  // kit3d.py keeps frames that exist, so a frame unlike its manifest entry must go before a re-render
+  let recorded = {};
+  try {
+    recorded = JSON.parse(fs.readFileSync(manifestPath, "utf8")).frames ?? {};
+  } catch {
+    return; // no manifest: an interrupted first run, kit3d.py resumes it
+  }
+  for (const [name, size] of Object.entries(recorded)) {
+    if (!/^\d+\.png$/.test(name)) continue; // never a path outside the clip folder
+    const file = path.join(dir, name);
+    if (fs.existsSync(file) && fs.statSync(file).size !== size)
+      fs.rmSync(file, { force: true });
+  }
+}
+
+const clipFields = (plan) => ({
+  clip: plan.clip,
+  fps: plan.frames.fps,
+  first: plan.frames.first,
+  last: plan.frames.last,
+});
+
+/**
+ * Ensure one product-assemble scene has its rendered clip (reusing a valid cache), and return the
+ * scene fields to play it. Throws a clear error when a render is needed and Blender is unavailable.
+ */
+export function ensureBlenderClip(
+  scene,
+  {
+    root = ROOT,
+    aspect,
+    quality,
+    env = process.env,
+    blender,
+    log = (m) => console.error(m),
+    spawn = spawnSync,
+  } = {},
+) {
+  const plan = planBlenderClip(scene, { root, aspect, quality });
+  if (clipCacheReady(plan.dir, plan.manifestPath, plan))
+    return clipFields(plan);
+
+  const program = blender !== undefined ? blender : findBlender({ env });
+  if (!program)
+    throw new Error(
+      `${missingBlenderMessage(env)} A product-assemble scene needs Blender to render its 3D clip (${scene.src}).`,
+    );
+
+  fs.mkdirSync(plan.dir, { recursive: true });
+  fs.copyFileSync(plan.modelPath, path.join(plan.dir, "model.glb"));
+  const { propsPath } = plan;
+  fs.writeFileSync(`${propsPath}.tmp`, JSON.stringify(plan.props, null, 2));
+  fs.renameSync(`${propsPath}.tmp`, propsPath);
+
+  if (!fs.existsSync(path.join(plan.dir, "shot.json")))
+    clearOrphanFrames(plan.dir);
+  dropChangedFrames(plan.dir, plan.manifestPath);
+
+  const script = path.join(root, "pipeline", "blender", "parts_assemble.py");
+  const shot = parseShot([
+    script,
+    plan.dir,
+    "--frames",
+    `${plan.frames.first}-${plan.frames.last}`,
+    "--props",
+    propsPath,
+    "--size",
+    plan.size,
+    "--scale",
+    String(plan.scale),
+    "--samples",
+    String(plan.samples),
+    "--fps",
+    String(plan.frames.fps),
+  ]);
+  log(
+    `Rendering product-assemble clip with Blender: ${scene.src} (${plan.frames.last - plan.frames.first + 1} frames at ${plan.size}, ${plan.scale}%)…`,
+  );
+  const result = spawn(program, blenderArgs(shot), { stdio: "inherit" });
+  if (result.error)
+    throw new Error(`Could not run Blender: ${result.error.message}`);
+  if (result.status !== 0)
+    throw new Error(
+      verdict(result.status ?? 1, result.signal != null) ||
+        `Blender failed with exit code ${result.status}.`,
+    );
+  const missing = missingFrames(shot);
+  if (missing.length)
+    throw new Error(
+      `Blender finished but wrote no ${missing[0]} (${missing.length} frame(s) missing).`,
+    );
+  const sizes = {};
+  for (let i = plan.frames.first; i <= plan.frames.last; i++) {
+    const name = frameName(i);
+    const st = fs.statSync(path.join(plan.dir, name));
+    if (!st.isFile() || st.size <= 0)
+      throw new Error(`Blender wrote an empty frame ${name}.`);
+    sizes[name] = st.size;
+  }
+  const manifest = {
+    version: CACHE_VERSION,
+    hash: plan.hash,
+    fps: plan.frames.fps,
+    first: plan.frames.first,
+    last: plan.frames.last,
+    size: plan.size,
+    frames: sizes,
+  };
+  const tmpManifest = `${plan.manifestPath}.tmp`;
+  fs.writeFileSync(
+    tmpManifest,
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
+  fs.renameSync(tmpManifest, plan.manifestPath);
+  return clipFields(plan);
+}
+
+/** Patch every product-assemble scene in a resolved script with its clip fields. */
+export function renderBlenderClips(
+  file,
+  {
+    root = ROOT,
+    quality,
+    log = (m) => console.error(m),
+    env = process.env,
+    blender,
+    spawn,
+  } = {},
+) {
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  const aspect = data.aspect; // missing = portrait, like getCanvasDimensions()
+  let changed = false;
+  for (const scene of data.scenes || []) {
+    if (scene?.type !== "product-assemble") continue;
+    Object.assign(
+      scene,
+      ensureBlenderClip(scene, {
+        root,
+        aspect,
+        quality,
+        env,
+        blender,
+        log,
+        spawn,
+      }),
+    );
+    changed = true;
+  }
+  if (changed) {
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+    fs.renameSync(tmp, file);
+  }
+  return data;
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      resolved: { type: "string", default: "public/build/video.resolved.json" },
+      quality: { type: "string", default: "full" },
+    },
+  });
+  const file = path.resolve(ROOT, values.resolved);
+  if (!fs.existsSync(file))
+    throw new Error(`Resolved script not found: ${file} (run voice first).`);
+  renderBlenderClips(file, { quality: values.quality });
+  return 0;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 }
