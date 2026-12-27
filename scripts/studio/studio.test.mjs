@@ -3290,3 +3290,21 @@ test("expectedSha follows Hugging Face's own redirects to the published SHA-256,
     null,
   );
 });
+
+test("doctor counts the render browser only when the download finished", async () => {
+  const { renderBrowserReady } = await import("./doctor.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-"));
+  const v = path.join(dir, "158.0-remotion-v3");
+  fs.mkdirSync(v);
+  fs.writeFileSync(path.join(v, "chromium-headless-shell-win-x64.zip"), "");
+  fs.writeFileSync(path.join(v, "download.lock"), "");
+  assert.equal(renderBrowserReady(dir), false, "a cut-off download");
+  fs.mkdirSync(path.join(v, "chrome-headless-shell-win64"));
+  fs.writeFileSync(
+    path.join(v, "chrome-headless-shell-win64", "chrome-headless-shell.exe"),
+    "",
+  );
+  fs.writeFileSync(path.join(v, "VERSION"), "158.0");
+  assert.equal(renderBrowserReady(dir), true);
+  assert.equal(renderBrowserReady(path.join(dir, "missing")), false);
+});

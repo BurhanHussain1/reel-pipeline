@@ -15,6 +15,7 @@ import {
   doctor,
   findComfy,
   nodeSupported,
+  renderBrowserReady,
   VOICE_IMPORTS,
 } from "./studio/doctor.mjs";
 import {
@@ -195,8 +196,7 @@ async function main() {
     ".remotion",
     "chrome-headless-shell",
   );
-  if (fs.existsSync(shell) && fs.readdirSync(shell).length)
-    console.log("✓ Remotion render browser");
+  if (renderBrowserReady(shell)) console.log("✓ Remotion render browser");
   else {
     console.log("↓ Remotion render browser (about 100 MB)");
     if (
