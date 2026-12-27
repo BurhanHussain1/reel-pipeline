@@ -31,6 +31,11 @@ class PlanVersionError(ValueError):
 
 
 def load_plan(data: Any) -> Plan:
+    return Plan.model_validate(migrate_plan(data))
+
+
+def migrate_plan(data: Any) -> dict[str, Any]:
+    """The plan dict at PLAN_VERSION: older versions migrated step by step, newer ones refused."""
     if not isinstance(data, dict):
         raise PlanVersionError(f"plan.json must hold a JSON object (got {type(data).__name__})")
     version = data.get("schemaVersion", 1)
@@ -43,7 +48,8 @@ def load_plan(data: Any) -> Plan:
     while version < PLAN_VERSION:
         data = {**MIGRATIONS[version](data), "schemaVersion": version + 1}
         version += 1
-    return Plan.model_validate(data)
+    out: dict[str, Any] = data
+    return out
 
 
 def shot_seconds(dur_sec: float | None, dur_beats: float | None, bpm: float | None) -> float | None:
@@ -54,34 +60,53 @@ def shot_seconds(dur_sec: float | None, dur_beats: float | None, bpm: float | No
     return None
 
 
-def plan_problems(plan: Plan) -> list[str]:
-    """Layout problems that make a plan unrenderable; an empty list means it can render."""
-    problems: list[str] = []
+def plan_problems(plan: Plan, length: bool = True) -> list[str]:
+    """Problems that make a plan unrenderable; an empty list means it can render.
+
+    length=False leaves out the 85-115% total check, which is advice while a plan is being edited.
+    """
+    return [text for _, _, text in problem_list(plan, length)]
+
+
+Problem = tuple[str, str, str]  # (shot id or "" for the whole plan, kind, message)
+
+
+def problem_list(plan: Plan, length: bool = True) -> list[Problem]:
+    """plan_problems with a stable (shot, kind) key on each, so edits can tell new problems from old."""
+    problems: list[Problem] = []
     bpm = plan.music.bpm if plan.music else None
     seen: set[str] = set()
     total = 0.0
     for s in plan.shots:
         if s.id in seen:
-            problems.append(f'duplicate shot id "{s.id}"')
+            problems.append((s.id, "duplicate", f'duplicate shot id "{s.id}"'))
         seen.add(s.id)
         if not s.layers:
-            problems.append(f"{s.id}: no layers")
-        problems += [f'{s.id}: unknown block "{x.block}"' for x in s.layers if x.block not in BLOCKS]
+            problems.append((s.id, "no-layers", f"{s.id}: no layers"))
+        problems += [
+            (s.id, "unknown-block", f'{s.id}: unknown block "{x.block}"')
+            for x in s.layers
+            if x.block not in BLOCKS
+        ]
         if (s.dur_sec is None) == (s.dur_beats is None):
-            problems.append(f"{s.id}: give exactly one of durSec or durBeats")
+            problems.append((s.id, "length", f"{s.id}: give exactly one of durSec or durBeats"))
             continue
         if s.dur_beats is not None and not bpm:
-            problems.append(f"{s.id}: durBeats needs music.bpm")
+            problems.append((s.id, "no-bpm", f"{s.id}: durBeats needs music.bpm"))
             continue
         sec = shot_seconds(s.dur_sec, s.dur_beats, bpm) or 0.0
         if sec < MIN_SHOT_SEC:
-            problems.append(f"{s.id}: {sec:.2f} s is shorter than {MIN_SHOT_SEC} s")
+            problems.append((s.id, "too-short", f"{s.id}: {sec:.2f} s is shorter than {MIN_SHOT_SEC} s"))
         total += sec
     target = float(plan.story.target_sec)
     if not 0 < target < math.inf:  # story.targetSec is shared with storyboards, so it is checked here
-        problems.append(f"story.targetSec must be above 0 and finite (got {plan.story.target_sec})")
-    elif not problems and not 0.85 * target - EPS <= total <= 1.15 * target + EPS:
-        problems.append(f"total {total:.1f} s is outside 85-115% of {plan.story.target_sec} s")
+        problems.append(
+            ("", "target", f"story.targetSec must be above 0 and finite (got {plan.story.target_sec})")
+        )
+    if not plan.shots:  # its own check: reported whatever targetSec is
+        problems.append(("", "no-shots", "no shots"))
+    elif length and not problems and not 0.85 * target - EPS <= total <= 1.15 * target + EPS:
+        problems.append(("", "total", f"total {total:.1f} s is outside 85-115% of {plan.story.target_sec} s"))
     return problems
 
 
