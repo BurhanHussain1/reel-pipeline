@@ -4,6 +4,7 @@
  * each big download. `npm run setup -- --yes` says yes to all. Manual steps: README.md, Prerequisites.
  */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +17,12 @@ import {
   nodeSupported,
   VOICE_IMPORTS,
 } from "./studio/doctor.mjs";
-import { FLUX_FILES, LTX_FILES, writerFor } from "./studio/models.mjs";
+import {
+  FLUX_FILES,
+  LTX_FILES,
+  expectedSha,
+  writerFor,
+} from "./studio/models.mjs";
 import { EMBED_MODEL, MODEL } from "./studio/config.mjs";
 import { ROOT } from "./studio/project.mjs";
 
@@ -97,13 +103,31 @@ async function download(url, dest, gb) {
   if (fs.existsSync(dest)) return console.log(`✓ ${path.basename(dest)}`);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   console.log(`↓ ${path.basename(dest)} (${gb} GB)`);
+  const want = await expectedSha(url).catch(() => null);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`download failed (${res.status}): ${url}`);
+  const hash = createHash("sha256");
   await pipeline(
     Readable.fromWeb(res.body),
+    async function* (chunks) {
+      for await (const c of chunks) {
+        hash.update(c);
+        yield c;
+      }
+    },
     fs.createWriteStream(`${dest}.part`),
   );
+  const got = hash.digest("hex");
+  if (want && got !== want) {
+    fs.renameSync(`${dest}.part`, `${dest}.bad`); // kept for a look; the next run downloads it again
+    throw new Error(
+      `${path.basename(dest)} is corrupt (SHA-256 ${got.slice(0, 12)}…, expected ${want.slice(0, 12)}…): run setup again`,
+    );
+  }
   fs.renameSync(`${dest}.part`, dest); // a cut-off download stays .part and is fetched again next time
+  console.log(
+    want ? "  SHA-256 checked" : "  (no published checksum to check)",
+  );
 }
 
 /** Install a requirements file into the Python at `py` with uv; true on success. */
