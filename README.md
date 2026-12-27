@@ -166,6 +166,11 @@ browser** (`http://127.0.0.1:4318/review/<slug>/`). Edit or ask for changes ther
 the build starts on its own: voice, images, render, mastering and QA, to `out/projects/<slug>/<slug>.mp4` with
 `qa/report.md` (every check, pass/warn/fail).
 
+<p align="center">
+  <img src=".github/media/review.webp" alt="The review page: the brief, then every scene with its voice line, on-screen text and a preview still; a line is edited, and the Approve storyboard button waits at the bottom" width="860">
+  <br><sub>The review page for Tally, a made-up product. Nothing is built until you press Approve.</sub>
+</p>
+
 **Try it fast first.** Add `--seconds 8 --quick`: an 8-second video rendered at 270p (`<slug>-270p.mp4`), with
 the same voice, mix and QA, so you see what it makes in minutes instead of a full-size render. Build the full
 size later with `node scripts/studio.mjs build <slug>`.
