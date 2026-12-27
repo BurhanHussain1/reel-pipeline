@@ -3347,6 +3347,116 @@ test("doctor counts the render browser only when the download finished", async (
   assert.equal(renderBrowserReady(path.join(dir, "missing")), false);
 });
 
+test("a scene that needs FLUX or LTX is spotted, so Approve can lock without an image generator", async () => {
+  const { needsGeneratedImage } = await import("./compose.mjs");
+  assert.equal(
+    needsGeneratedImage({
+      type: "object-line",
+      objectAiImage: { prompt: "a box" },
+    }),
+    true,
+  );
+  assert.equal(
+    needsGeneratedImage({
+      type: "clip",
+      clip: { aiVideo: { prompt: "waves" } },
+    }),
+    true,
+  );
+  assert.equal(
+    needsGeneratedImage({
+      type: "object-line",
+      objectImage: "library/objects/box.png",
+    }),
+    false,
+  );
+  assert.equal(
+    needsGeneratedImage({
+      type: "end-card",
+      say: "aiImage is just a word here",
+    }),
+    false,
+  );
+  assert.equal(
+    needsGeneratedImage({ type: "type-sky", skyAiImage: { prompt: "dawn" } }),
+    true,
+  );
+  assert.equal(
+    needsGeneratedImage({ type: "orb", orbAiVideo: { prompt: "glow" } }),
+    true,
+  );
+  assert.equal(
+    needsGeneratedImage({ type: "image", aiImage: "a cat on a desk" }),
+    true,
+  );
+  assert.equal(needsGeneratedImage({ type: "image", aiImage: "" }), false);
+});
+
+test("STUDIO_IMAGES reads the usual yes and no words", async () => {
+  const { hasImageGenerator } = await import("./doctor.mjs");
+  const before = process.env.STUDIO_IMAGES;
+  try {
+    for (const v of ["1", "true", "YES", "on"]) {
+      process.env.STUDIO_IMAGES = v;
+      assert.equal(hasImageGenerator(), true, v);
+    }
+    for (const v of ["0", "false", "No", "off"]) {
+      process.env.STUDIO_IMAGES = v;
+      assert.equal(hasImageGenerator(), false, v);
+    }
+  } finally {
+    if (before === undefined) delete process.env.STUDIO_IMAGES;
+    else process.env.STUDIO_IMAGES = before;
+  }
+});
+
+test("without an image generator the writer never sees scenes that always generate an image", async () => {
+  const { catalogText } = await import("./draft.mjs");
+  const { NOT_TEXT } = await import("./compose.mjs");
+  const before = process.env.STUDIO_IMAGES;
+  try {
+    process.env.STUDIO_IMAGES = "0";
+    const off = catalogText("");
+    assert.doesNotMatch(off, /^- (type-sky|sky-rail|customizer-split) /m);
+    assert.match(off, /^- end-card /m);
+    process.env.STUDIO_IMAGES = "1";
+    assert.match(catalogText(""), /^- type-sky /m);
+  } finally {
+    if (before === undefined) delete process.env.STUDIO_IMAGES;
+    else process.env.STUDIO_IMAGES = before;
+  }
+  assert.match(
+    "needs a generated image, and no image generator (ComfyUI) is installed",
+    NOT_TEXT,
+    "rewriting text can't fix it",
+  );
+});
+
+test("needsImages in the catalog matches the scene examples that generate an image", async () => {
+  const { sceneExamples, needsGeneratedImage } = await import("./compose.mjs");
+  const { CATALOG } = await import("./storyboard.mjs");
+  const ex = sceneExamples();
+  // object-line is the one exception: compose swaps in a library object when one matches.
+  const generating = Object.keys(ex)
+    .filter((id) => id !== "object-line" && needsGeneratedImage(ex[id]))
+    .sort();
+  const flagged = CATALOG.scenes
+    .filter((s) => s.needsImages)
+    .map((s) => s.id)
+    .sort();
+  assert.deepEqual(flagged, generating);
+  assert.equal(
+    needsGeneratedImage({ aiImage: {} }),
+    false,
+    "no prompt, nothing generated",
+  );
+  assert.equal(
+    needsGeneratedImage({ backgroundAiImage: { prompt: "x" } }),
+    false,
+    "assets.py doesn't read it",
+  );
+});
+
 test("hardware profiles: each card and system gets the right profile and PyTorch build, without the hardware", async () => {
   const h = await import("./hardware.mjs");
   // Real output from the tested laptop (Ryzen built-in graphics + RTX 3070 Ti).

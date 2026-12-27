@@ -20,6 +20,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { findObject } from "./library.mjs";
+import { hasImageGenerator } from "./doctor.mjs";
 import { CATALOG, hasNumber, numbersAsDigits } from "./storyboard.mjs";
 import { projectFormat, voiceProfile } from "./formats.mjs";
 import {
@@ -463,7 +464,7 @@ export function dropInventedCode(screen, researchText) {
 
 /** Problems new on-screen text can't fix: script-wide errors, and footage that is missing or the wrong one. */
 export const NOT_TEXT =
-  /^(script: |footage \S+ (file )?is |"phone-screen" needs |set "footage" |"shows" mentions |'src' public\/.* does not exist|requires 'src': a screen recording)/;
+  /^(script: |footage \S+ (file )?is |"phone-screen" needs |set "footage" |"shows" mentions |'src' public\/.* does not exist|requires 'src': a screen recording|needs a generated image)/;
 
 /** The factProblems message for a number the research doesn't have. */
 const INVENTED = /^"[^"]+" in ".*\) is not in the research$/s; // s: the text may hold a line break
@@ -1341,6 +1342,28 @@ export function polish(
   return script;
 }
 
+/** Does this composed scene ask for an image or clip to be generated (FLUX / LTX through ComfyUI)? */
+// The keys pipeline/assets.py generates, as an object with a prompt or a prompt string.
+const GENERATED = new Set([
+  "aiImage",
+  "aiVideo",
+  "objectAiImage",
+  "skyAiImage",
+  "wallpaperAiImage",
+  "mascotAiImage",
+  "orbAiVideo",
+]);
+// shortcut: a generated file already in the asset cache still counts; fine until people build without ComfyUI after generating with it.
+export const needsGeneratedImage = (x) =>
+  Boolean(x) &&
+  typeof x === "object" &&
+  Object.entries(x).some(
+    ([k, v]) =>
+      (GENERATED.has(k) &&
+        String(typeof v === "string" ? v : v?.prompt || "").trim() !== "") ||
+      needsGeneratedImage(v),
+  );
+
 /**
  * Can this storyboard become a valid video.json? Returns problems per scene (same order as sb.scenes).
  * Used by the review page (locks Approve) and by the script step (belt and braces).
@@ -1348,7 +1371,11 @@ export function polish(
 export function checkRenderable(
   slug,
   sb,
-  { sources = loadSources(slug), examples = sceneExamples() } = {},
+  {
+    sources = loadSources(slug),
+    examples = sceneExamples(),
+    imageGenerator = hasImageGenerator(),
+  } = {},
 ) {
   const project = loadProject(slug);
   const dir = projectDir(slug);
@@ -1389,6 +1416,10 @@ export function checkRenderable(
             e.replace(/^scenes\[\d+\]\s*(\([^)]*\))?:?\s*/, "") || e,
           );
       perScene[i].push(...endCardProblems(scene, script));
+      if (!imageGenerator && needsGeneratedImage(scene))
+        perScene[i].push(
+          "needs a generated image, and no image generator (ComfyUI) is installed: pick another scene, use a library object, or install ComfyUI",
+        );
       perScene[i].push(
         ...factProblems(
           scene,

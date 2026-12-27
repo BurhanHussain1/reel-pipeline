@@ -1,9 +1,10 @@
 {
-  "_about": "What each existing scene can honestly SHOW. The storyboard writer picks a scene only when it can show the scene's proof shot; otherwise it marks the scene fit=\"new\" and describes the missing scene (a gap). 'cloud-os' = the gold launch-video look (sky opener, desktop windows, mascot, lockup outro). 'reel' = the older vertical-reel look: usable only after it is restyled to match. 'app' = real footage of a mobile app (the project's FOOTAGE list).",
+  "_about": "What each existing scene can honestly SHOW. The storyboard writer picks a scene only when it can show the scene's proof shot; otherwise it marks the scene fit=\"new\" and describes the missing scene (a gap). 'cloud-os' = the gold launch-video look (sky opener, desktop windows, mascot, lockup outro). 'reel' = the older vertical-reel look: usable only after it is restyled to match. 'app' = real footage of a mobile app (the project's FOOTAGE list). needsImages: the scene always generates an image, so it is hidden when no image generator (ComfyUI) is installed.",
   "scenes": [
     {
       "id": "sky-opener",
       "family": "cloud-os",
+      "needsImages": true,
       "shows": "Big title + one-line subtitle over an AI sky/landscape clip, product mark, a cursor with a short pill label, optional decorative stickers.",
       "proves": "Product name and its one-line promise. Sets the mood.",
       "cannotShow": "Any feature in action.",
@@ -18,6 +19,7 @@
     {
       "id": "mascot-orb",
       "family": "cloud-os",
+      "needsImages": true,
       "shows": "One hero object (AI image, cut out) on a soft stage with a prompt pill under it, then a zoom into a glass orb clip.",
       "proves": "One single idea or result with a short label (e.g. a folder with '0 bytes on disk').",
       "cannotShow": "A process, several features, or a real UI.",
@@ -30,6 +32,7 @@
     {
       "id": "spatial-desktop",
       "family": "cloud-os",
+      "needsImages": true,
       "shows": "A macOS desktop; the camera pans across three windows. Window kinds today: code (dark, monospace lines), image (one AI image), table (rows + a toast). Chat bubbles beside each window.",
       "proves": "Something happening on a Mac: code running, a file previewed, data in a table.",
       "cannotShow": "Phone apps, Finder windows, Get Info panels, live chat with an agent, branching, several machines.",
@@ -93,6 +96,7 @@
     {
       "id": "customizer-split",
       "family": "cloud-os",
+      "needsImages": true,
       "shows": "Left: a dark app window with a grid of labelled avatar tiles (one AI avatar image, recoloured) and a sidebar. Right: a 3-line headline assembling.",
       "proves": "Choosing among many items (agents, courses, templates) and a 3-part headline.",
       "cannotShow": "What the items do; tiles are small and labels hard to read.",
@@ -106,6 +110,7 @@
     {
       "id": "sky-rail",
       "family": "cloud-os",
+      "needsImages": true,
       "shows": "Three glass cards (icon + title + subtitle) sliding over a sky clip.",
       "proves": "Three short benefit statements or numbers, as captions.",
       "cannotShow": "Proof of those benefits.",
@@ -286,6 +291,7 @@
     {
       "id": "type-sky",
       "family": "metaphor",
+      "needsImages": true,
       "minSec": 2.4,
       "shows": "Hook: a painted dreamy sky (generated) with one short question typed word by word in big white type. A {chip} in the line becomes an inline glass pill with the product mark and name.",
       "proves": "Opens on the viewer's problem or desire as a question, and names the product in the same breath. Use it as scene 1 (before or instead of the title card).",
