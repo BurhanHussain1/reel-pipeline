@@ -161,6 +161,26 @@ async function main() {
   }
   if (!fs.existsSync(path.join(ROOT, "node_modules", "@remotion", "renderer")))
     run(WIN ? "npm.cmd" : "npm", ["ci"], { shell: WIN });
+  // Remotion renders in its own headless Chrome; doctor needs it, and npm ci doesn't fetch it.
+  const shell = path.join(
+    ROOT,
+    "node_modules",
+    ".remotion",
+    "chrome-headless-shell",
+  );
+  if (fs.existsSync(shell) && fs.readdirSync(shell).length)
+    console.log("✓ Remotion render browser");
+  else {
+    console.log("↓ Remotion render browser (about 100 MB)");
+    if (
+      !run(WIN ? "npx.cmd" : "npx", ["remotion", "browser", "ensure"], {
+        shell: WIN,
+      })
+    )
+      console.log(
+        "The render browser did not download: run npx remotion browser ensure.",
+      );
+  }
   await need("ffmpeg", "ffmpeg", {
     winget: "Gyan.FFmpeg",
     brew: "ffmpeg",
