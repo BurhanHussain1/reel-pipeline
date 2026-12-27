@@ -93,6 +93,7 @@ const SCENE_TYPES = new Set([
   "clip",
   "phone-screen",
   "object-3d",
+  "product-assemble",
 ]);
 
 /** A local media path (not a URL) must exist under public/. */
@@ -988,6 +989,64 @@ function validateScriptFile(filePath) {
         if (scene.parts !== undefined && !isStringArray(scene.parts))
           errors.push(
             `${label} (object-3d) 'parts' must be a list of the model's part names.`,
+          );
+        break;
+      case "product-assemble":
+        if (typeof scene.src !== "string" || !/\.glb$/i.test(scene.src))
+          errors.push(
+            `${label} (product-assemble) 'src' must be a .glb model under public/.`,
+          );
+        else if (missingPublic(scene.src))
+          errors.push(
+            `${label} (product-assemble) 'src' public/${scene.src} does not exist.`,
+          );
+        if (
+          scene.words !== undefined &&
+          (!Array.isArray(scene.words) ||
+            scene.words.length > 2 ||
+            scene.words.some(
+              (w) =>
+                typeof w !== "string" ||
+                !w.trim() ||
+                w.trim().split(/\s+/).length > 6,
+            ))
+        )
+          errors.push(
+            `${label} (product-assemble) 'words' must be up to 2 lines of at most 6 words.`,
+          );
+        if (scene.axis !== undefined && !["x", "y", "z"].includes(scene.axis))
+          errors.push(`${label} (product-assemble) 'axis' must be x, y or z.`);
+        if (
+          scene.clip !== undefined &&
+          (typeof scene.clip !== "string" ||
+            !/^build\/blender\/[\w-]+$/.test(scene.clip) ||
+            missingPublic(scene.clip))
+        )
+          errors.push(
+            `${label} (product-assemble) 'clip' must be an existing folder under public/build/blender/ (set at build time).`,
+          );
+        if (
+          scene.fps !== undefined &&
+          !(typeof scene.fps === "number" && scene.fps > 0)
+        )
+          errors.push(
+            `${label} (product-assemble) 'fps' must be a number above 0 (set at build time).`,
+          );
+        for (const k of ["first", "last"])
+          if (
+            scene[k] !== undefined &&
+            !(Number.isInteger(scene[k]) && scene[k] >= 0)
+          )
+            errors.push(
+              `${label} (product-assemble) '${k}' must be a whole frame number (set at build time).`,
+            );
+        if (scene.clip !== undefined && scene.last === undefined)
+          errors.push(
+            `${label} (product-assemble) 'last' must be set with 'clip'.`,
+          );
+        else if (scene.last < (scene.first ?? 0))
+          errors.push(
+            `${label} (product-assemble) 'last' must not be before 'first'.`,
           );
         break;
       default:
