@@ -150,8 +150,9 @@ cd reel-pipeline
 npm run setup        # checks every tool, installs what's missing, asks before each model download, ends with doctor
 ```
 
-`npm run setup -- --yes` accepts every download. Rather install by hand? [Prerequisites](#prerequisites) has every
-step and link; `node scripts/studio.mjs doctor` checks the result. Then make a video with **one command**:
+`npm run setup -- --yes` accepts every download and install, including system installers (`winget`, `brew`, or
+`sudo apt-get` and the Ollama install script on Linux), and prints each command it accepted. Rather install by
+hand? [Prerequisites](#prerequisites) has every step and link; `node scripts/studio.mjs doctor` checks the result. Then make a video with **one command**:
 
 ```bash
 node scripts/studio.mjs start \
