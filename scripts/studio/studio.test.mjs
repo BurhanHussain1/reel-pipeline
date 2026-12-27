@@ -3260,3 +3260,33 @@ test("missing ComfyUI doesn't block a video; a missing writer or tool does", asy
     2,
   );
 });
+
+test("expectedSha follows Hugging Face's own redirects to the published SHA-256, and gives up off-site", async () => {
+  const { expectedSha } = await import("./models.mjs");
+  const sha = "a".repeat(64);
+  const res = (h) => ({ headers: { get: (k) => h[k] ?? null } });
+  const seen = [];
+  const hf = async (u) => {
+    seen.push(u);
+    return u.endsWith("/old/f.bin")
+      ? res({ location: "/new/f.bin" })
+      : res({ "x-linked-etag": `"${sha}"`, location: "https://cdn.example/x" });
+  };
+  assert.equal(await expectedSha("https://huggingface.co/old/f.bin", hf), sha);
+  assert.deepEqual(seen, [
+    "https://huggingface.co/old/f.bin",
+    "https://huggingface.co/new/f.bin",
+  ]);
+  assert.equal(
+    await expectedSha("https://x.example/f", async () =>
+      res({ location: "https://cdn.example/y" }),
+    ),
+    null,
+  );
+  assert.equal(
+    await expectedSha("https://x.example/f", async () =>
+      res({ "x-linked-etag": '"abc"' }),
+    ),
+    null,
+  );
+});

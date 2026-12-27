@@ -40,3 +40,16 @@ export function writerFor({ vramGB = 0, ramGB = 0, mac = false } = {}) {
   // a small card counts as none; 13: a 16 GB machine reports less (shared graphics memory)
   return mac && ramGB >= 13 ? W9 : ramGB >= 13 ? W4 : W2;
 }
+
+/** The SHA-256 Hugging Face publishes for a file (X-Linked-ETag on its redirect), or null off Hugging Face. */
+export async function expectedSha(url, get = fetch) {
+  for (let u = url, i = 0; i < 5; i++) {
+    const r = await get(u, { method: "HEAD", redirect: "manual" });
+    const etag = r.headers.get("x-linked-etag")?.replace(/"/g, "");
+    if (etag && /^[0-9a-f]{64}$/.test(etag)) return etag;
+    const loc = r.headers.get("location");
+    if (!loc?.startsWith("/")) return null; // left huggingface.co: nothing to check against
+    u = new URL(loc, u).href;
+  }
+  return null;
+}
