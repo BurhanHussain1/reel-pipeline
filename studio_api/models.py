@@ -15,9 +15,9 @@ import uuid
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Literal, TypeVar, get_args
+from typing import Annotated, Any, Literal, TypeVar, get_args
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pydantic.alias_generators import to_camel
 
 SCHEMA_DIR = Path(__file__).parent / "schema"
@@ -101,6 +101,53 @@ class Storyboard(_File):
     story: Story
     scenes: list[Scene]
     open_questions: list[str]
+
+
+# A plan timing value: above 0 and finite. Constrained per member so the JSON schema says exclusiveMinimum.
+Positive = Annotated[int, Field(gt=0)] | Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
+class PlanFormat(_File):
+    aspect: Literal["9:16", "16:9", "1:1", "4:5"]  # as Format in src/kit/motion/tokens.ts
+    # fps may be fractional (29.97, 23.976). The target length lives in story.targetSec only.
+    fps: Positive = 30
+
+
+class PlanMusic(_File):
+    bpm: Positive | None = None  # needed when a shot's length is given in beats
+    track: str = ""
+
+
+class Layer(_File):
+    block: str  # a block id from the registry, e.g. "type.kinetic" or "legacy.end-card"
+    params: dict[str, JsonValue] = {}
+    asset: str = ""  # an asset id when the block shows one (footage, photo, model)
+
+
+class Shot(_File):
+    id: str
+    layers: list[Layer]
+    dur_sec: Positive | None = None  # exactly one of dur_sec / dur_beats
+    dur_beats: Positive | None = None
+    say: str = ""
+    beat: str = ""  # the story beat this shot serves
+    sequence: str = ""  # the library sequence (and variant) this shot belongs to, e.g. "reveal-detail/b"
+    transition_in: str = "cut"
+    proves: str = ""
+
+
+class Plan(_File):
+    """plan.json: the edit plan, the single source of truth for a video (dynamic studio plan, P0)."""
+
+    schema_version: Literal[1] = 1  # files without one are v1; studio_api.plan migrates older versions
+    project: str
+    format: PlanFormat
+    music: PlanMusic | None = None
+    brand: str = ""
+    findings: Findings
+    story: Story
+    shots: list[Shot]
+    open_questions: list[str] = []
 
 
 class Sheet(_File):
@@ -197,6 +244,7 @@ M = TypeVar("M", bound=_File)
 SCHEMAS: dict[str, type[_File]] = {
     "project": Project,
     "storyboard": Storyboard,
+    "plan": Plan,
     "sheet": Sheet,
     "approval": Approval,
     "build_run": BuildRun,
