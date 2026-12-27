@@ -150,8 +150,9 @@ cd reel-pipeline
 npm run setup        # checks every tool, installs what's missing, asks before each model download, ends with doctor
 ```
 
-`npm run setup -- --yes` accepts every download. Rather install by hand? [Prerequisites](#prerequisites) has every
-step and link; `node scripts/studio.mjs doctor` checks the result. Then make a video with **one command**:
+`npm run setup -- --yes` accepts every download and install, including system installers (`winget`, `brew`, or
+`sudo apt-get` and the Ollama install script on Linux), and prints each command it accepted. Rather install by
+hand? [Prerequisites](#prerequisites) has every step and link; `node scripts/studio.mjs doctor` checks the result. Then make a video with **one command**:
 
 ```bash
 node scripts/studio.mjs start \
@@ -165,6 +166,11 @@ node scripts/studio.mjs start \
 browser** (`http://127.0.0.1:4318/review/<slug>/`). Edit or ask for changes there; when you press **Approve**,
 the build starts on its own: voice, images, render, mastering and QA, to `out/projects/<slug>/<slug>.mp4` with
 `qa/report.md` (every check, pass/warn/fail).
+
+<p align="center">
+  <img src=".github/media/review.webp" alt="The review page: the brief, then every scene with its voice line, on-screen text and a preview still; a line is edited, and the Approve storyboard button waits at the bottom" width="860">
+  <br><sub>The review page for Tally, a made-up product. Nothing is built until you press Approve.</sub>
+</p>
 
 **Try it fast first.** Add `--seconds 8 --quick`: an 8-second video rendered at 270p (`<slug>-270p.mp4`), with
 the same voice, mix and QA, so you see what it makes in minutes instead of a full-size render. Build the full
@@ -530,8 +536,9 @@ minutes. The run was stopped once to keep the GPU under 88 °C, so the last case
 [run 1](./evals/results/2026-12-14-112040.md) (5 cases), [run 2](./evals/results/2026-12-14-114344.md) (1 case).
 Each run keeps the storyboards it scored.
 
-Latest (2026-12-26, same laptop): **`qwen3.5:9b` passes 5 of 6**; `docklet` passed this time, and `stackhound`
-fails on citations. `gemma4:12b` passed 4 of 6 and crashed Ollama on 8 of its 12 tries, so qwen stays the default:
+Latest (2026-12-27, same laptop): **`qwen3.5:9b` passes 6 of 6** after two fixes: a clock time ("3 AM") no longer
+counts as a claim, and the copy edit now removes numbers the research doesn't hold. The day before it passed 5 of 6.
+`gemma4:12b` passed 4 of 6 and crashed Ollama on 8 of its 12 tries, so qwen stays the default:
 [comparison](./evals/results/2026-12-27-writer-comparison.md).
 
 ---

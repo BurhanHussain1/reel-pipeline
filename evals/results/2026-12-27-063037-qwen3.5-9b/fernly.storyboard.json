@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "project": "fernly",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Fernly recognizes your plant, sets a seasonal watering schedule, and tracks up to 30 plants.",
+    "audience": "Homeowners with indoor plants who struggle to remember care routines.",
+    "problem": "Plants die because owners forget to water them or don't know the specific needs of different species.",
+    "features": [
+      {
+        "name": "Plant Recognition & Scheduling",
+        "detail": "Take a photo, Fernly recognizes the plant and sets a schedule.",
+        "proofShot": "App interface showing a photo being processed into a plant ID with a calendar appearing.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Seasonal Adjustment",
+        "detail": "Reminders adjust automatically based on the season.",
+        "proofShot": "Calendar view shifting or text changing to reflect 'season' logic.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Multi-Plant Tracking",
+        "detail": "Track up to 30 plants in one app.",
+        "proofShot": "List view showing multiple plant cards or a counter.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Fernly removes the guesswork of plant care by identifying species and automating schedules.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "The system adapts to your home's changing environment (seasons) without manual updates.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Warm, calm, premium, light"
+  },
+  "story": {
+    "corePromise": "Fernly saves your wilting plants by automatically recognizing them and adjusting their care schedule for every season.",
+    "message": "Stop guessing when to water. Let Fernly handle the recognition, scheduling, and seasonal adjustments so you can enjoy a healthy home garden.",
+    "hook": "A single plant on a windowsill looking sad and dry.",
+    "arc": [
+      "Show the problem: a wilting plant due to neglect.",
+      "Introduce the solution: Fernly recognizes the plant instantly.",
+      "Demonstrate the core benefit: The schedule adjusts automatically for the season.",
+      "Show scale: Managing many plants effortlessly.",
+      "Close with the brand promise and CTA."
+    ],
+    "cta": "Grow with Fernly",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Warm lighting, slow transitions, focus on plant health transformation. Avoid technical UI clutter; keep it emotional and aspirational."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Your favorite plant is wilting because you forgot to water it.",
+      "shows": "Close-up of a sad, drooping plant on a windowsill in dim light.",
+      "proves": "Establishes the pain point: neglect leads to death.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "Real footage or AI generation of a wilting indoor plant.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Just take a photo. Fernly recognizes the plant instantly.",
+      "shows": "App screen: User snaps a photo; UI highlights the plant and displays its name/ID.",
+      "proves": "Demonstrates the core feature: instant recognition removes guesswork.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "Screen recording or high-quality mockup of the app's recognition interface.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "It sets a watering schedule that automatically adjusts for the season.",
+      "shows": "Calendar view in the app; dates shift or text updates to show 'Seasonal Adjustment'.",
+      "proves": "Shows the intelligent logic: schedules aren't static, they adapt.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "App mockup showing a calendar with dynamic date changes or seasonal labels.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Grow up to thirty different plants without ever losing track of them.",
+      "shows": "Grid view in the app scrolling through a list of many plant cards (up to 30).",
+      "proves": "Proves scalability: the system handles large collections easily.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "App mockup showing a dense grid of plant cards.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Grow with Fernly. Bring your home garden back to life today.",
+      "shows": "Bright, healthy plants filling the room; logo appears with 'Grow with Fernly'.",
+      "proves": "Reinforces the transformation from wilting to thriving and delivers the CTA.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "Final shot of a lush, healthy indoor garden.",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have screen recording footage for the specific app UI mentioned in sources U1?",
+    "Are there AI-generated assets available for 'wilting plant' vs 'healthy plant' transitions?"
+  ]
+}

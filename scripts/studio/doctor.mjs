@@ -63,6 +63,20 @@ function firstExisting(paths) {
 /** The range in package.json "engines": 22.18 or newer in the 22 line, or 24 and up. */
 /** The voice and audio stack, checked by doctor and by setup (which installs it when any is missing). */
 /** Rows that stop a video: required tools and the writer. Images (ComfyUI) only matter for looks that generate them. */
+/** Remotion's own rule: a VERSION file and the browser executable. A cut-off download leaves a .zip and a lock. */
+export function renderBrowserReady(dir) {
+  if (!fs.existsSync(dir)) return false;
+  const files = fs
+    .readdirSync(dir, { recursive: true })
+    .map((f) => path.basename(String(f)));
+  return (
+    files.includes("VERSION") &&
+    files.some((f) =>
+      /^(chrome-headless-shell|headless_shell)(\.exe)?$/.test(f),
+    )
+  );
+}
+
 export const blockingRows = (rows) =>
   rows.filter((r) => !r.ok && (r.level === "required" || r.level === "writer"));
 
@@ -175,7 +189,7 @@ export async function doctor({ model = MODEL, log = console.log } = {}) {
     ".remotion",
     "chrome-headless-shell",
   );
-  const browser = fs.existsSync(shell) && fs.readdirSync(shell).length > 0;
+  const browser = renderBrowserReady(shell);
   add(
     "required",
     "Remotion render browser",

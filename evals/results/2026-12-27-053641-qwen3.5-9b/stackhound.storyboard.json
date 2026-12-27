@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "project": "stackhound",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Stackhound finds the cause of server errors and links them to commits instantly.",
+    "audience": "Developers, DevOps engineers, SREs",
+    "problem": "Waking up at 3 AM to a pager alarm for a server error without knowing why or how to fix it quickly.",
+    "features": [
+      {
+        "name": "Error Root Cause Analysis",
+        "detail": "Groups repeated errors into one issue and links each to the specific commit that caused it.",
+        "proofShot": "Shows a terminal listing an error grouped with a commit hash link.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Instant Alerts",
+        "detail": "Sends alerts to team chat or email in under 30 seconds.",
+        "proofShot": "Shows a terminal output followed by a notification bubble appearing instantly.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Easy Setup",
+        "detail": "Configuration requires only one line in the config file.",
+        "proofShot": "Shows a single line of code being typed into a config file.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Stackhound tells you why an error happened, not just that it happened.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "It groups repeated errors and links them to the commit.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Dark terminal aesthetic, calm but urgent, developer-focused"
+  },
+  "story": {
+    "corePromise": "Stackhound instantly tells you why your server broke by linking errors to their exact code commit, so you can fix it in seconds, not hours.",
+    "message": "Stop guessing. Stackhound groups errors and points to the commit that broke things.",
+    "hook": "3 AM pager alarm wakes a developer up to a red error screen.",
+    "arc": [
+      "Hook: The 3 AM panic (Pager goes off).",
+      "Core: Stackhound instantly identifies the root cause and links it to the commit.",
+      "Support: Setup is just one line; alerts go out in seconds.",
+      "CTA: Try Stackhound free for a project."
+    ],
+    "cta": "Try Stackhound free today.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Dark terminal look. Fast cuts matching the '3 AM' urgency but keeping narration calm and premium. Use terminal clips for code proof."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "It's three AM. The pager screams. Your server is down.",
+      "shows": "A dark room with a glowing phone screen showing an urgent notification/pager alarm.",
+      "proves": "Sets the pain point: waking up unexpectedly to a critical failure.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A scene showing a 3 AM setting with a pager or phone alarm.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "support",
+      "say": "Usually, you stare at logs for hours guessing what broke.",
+      "shows": "A dark terminal window filled with scrolling red error text (generic or blurred) and a clock spinning fast.",
+      "proves": "Illustrates the frustration of manual log analysis without root cause data.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A scene showing a developer staring at confusing logs in a terminal.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Stackhound groups repeated errors and links each one to the exact commit that caused it.",
+      "shows": "A terminal window where a block of errors collapses into a single card labeled 'Issue #12', with a clickable link to a Git commit hash (e.g., 'a1b2c3d').",
+      "proves": "Visually demonstrates the core promise: grouping errors and linking them to code commits.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A terminal UI showing grouped errors and a commit hash link.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "It tells you why the error happened instantly, not just that it failed.",
+      "shows": "The terminal highlights the specific line of code in the commit history responsible for the crash.",
+      "proves": "Confirms the product provides root cause analysis, not just alerting.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A visual highlighting the specific code change causing the error.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Setup is just one line in your config. Alerts hit your team chat in under thirty seconds.",
+      "shows": "A quick shot of a single line being typed into a config file, followed by a notification popping up on a phone screen instantly.",
+      "proves": "Shows the ease of setup and speed of alerting as supporting features.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A sequence showing config line entry and instant notification receipt.",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Stop guessing. Try Stackhound free for one project today.",
+      "shows": "The product logo 'Stackhound' appears on a dark background with the text 'Try Free' and a subtle cursor click animation.",
+      "proves": "Clear call to action closing the loop on the problem solved.",
+      "scene": "",
+      "fit": "new",
+      "newSceneNeed": "A final end card with logo and CTA.",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage of a real terminal UI to use for scenes 3 and 4, or must we describe the 'new' scene?"
+  ]
+}

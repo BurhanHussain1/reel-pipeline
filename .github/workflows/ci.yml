@@ -117,3 +117,28 @@ jobs:
 
       - name: Pytest
         run: uv run --locked --extra dev pytest
+
+  windows:
+    name: Windows (studio tests, pytest)
+    runs-on: windows-latest # the tested platform: catch path and shell differences Linux CI can't see
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Studio tests
+        run: npm test
+
+      - name: Set up uv (versions pinned by uv.lock)
+        uses: astral-sh/setup-uv@v6
+
+      - name: Pytest
+        run: uv run --locked --python 3.11 --extra dev pytest

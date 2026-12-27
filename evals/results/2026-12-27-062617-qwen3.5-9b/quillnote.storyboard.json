@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "project": "quillnote",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Quillnote turns lecture recordings into clean, headed notes and flashcards in under a minute.",
+    "audience": "University students who miss lectures or struggle to organize handwritten notes",
+    "problem": "Missing a lecture is panic-inducing; manual note-taking is slow and disorganized.",
+    "features": [
+      {
+        "name": "AI Note Generation",
+        "detail": "Records audio and writes clean notes with headings within 1 minute after the lecture ends.",
+        "proofShot": "file-meter showing time elapsed vs processed files",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Flashcard Conversion",
+        "detail": "Automatically turns notes into flashcards with one tap.",
+        "proofShot": "notes-highlight showing a list transforming or being emphasized",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Cross-Platform Sync",
+        "detail": "Notes sync across phone, tablet, and laptop; works offline on the train.",
+        "proofShot": "orb-agents showing chips orbiting a central hub representing devices",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "You never miss a lecture again because notes are ready instantly.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Study faster with flashcards generated from your own lecture content.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, reassuring"
+  },
+  "story": {
+    "corePromise": "Quillnote saves you from missing lectures by instantly turning recordings into organized notes and study flashcards.",
+    "message": "Stop panicking about missed classes. Record, get clean notes with headings in under a minute, and turn them into flashcards instantly. Study anywhere, sync across all your devices, even when offline.",
+    "hook": "The panic of realizing you missed the lecture because you were busy or on the train.",
+    "arc": [
+      "Hook: Panic over missing content.",
+      "Core: Instant AI notes and flashcards appear.",
+      "Support: Syncing across devices while offline.",
+      "CTA: Get Quillnote free."
+    ],
+    "cta": "Get Quillnote free",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with a dark, anxious rhythm for the hook, then shift to bright, clean visuals for the solution. Use object metaphors (folder, key) to represent 'saving' and 'access'. Keep narration plain and reassuring."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "You missed the lecture again. Panicking now.",
+      "shows": "A dark, blurry view of a phone screen showing a calendar or clock ticking fast, overlaid with a subtle 'missed' indicator.",
+      "proves": "Establishes the pain point: anxiety and loss of content due to absence from class.",
+      "scene": "type-sky",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Record the lecture. Quillnote writes clean notes with headings in under a minute.",
+      "shows": "A glass file card (file-meter) where a timer counts up quickly while text lines appear and organize themselves into headings.",
+      "proves": "Demonstrates the core promise: speed (under 1 min) and quality (clean, headed notes).",
+      "scene": "file-meter",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Tap once. Your notes instantly become flashcards for faster study.",
+      "shows": "A list of text lines (notes-highlight) where the bottom line transforms into a card icon with a 'flashcard' label.",
+      "proves": "Shows the specific feature of auto-conversion to flashcards without manual effort.",
+      "scene": "notes-highlight",
+      "fit": "adapt",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Study on your phone, tablet, or laptop. It works even without internet.",
+      "shows": "A glass orb (orb-agents) with chips labeled 'Phone', 'Tablet', 'Laptop' orbiting a central 'Quillnote' hub; one chip dims and re-lights to show offline capability.",
+      "proves": "Proves cross-platform availability and offline functionality via the metaphor of connected but independent agents.",
+      "scene": "orb-agents",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Stop missing lectures. Get Quillnote free.",
+      "shows": "A light card (end-card) with the product mark and name, followed by the text 'Get Quillnote free'.",
+      "proves": "Clear call to action reinforcing the brand and offer.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": []
+}

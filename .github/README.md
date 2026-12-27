@@ -25,6 +25,11 @@ You tell it about your product and the kind of video you want. It:
 3. **makes the video only after you press Approve**: voice, music, 3D objects and all,
 4. **checks the result**: 24 checks in all, such as sound level, pacing and silences, and tells you what passed.
 
+<p align="center">
+  <img src="media/review.webp" alt="The review page: the brief, then every scene with its voice line, on-screen text and a preview still; a line is edited, and the Approve storyboard button waits at the bottom" width="860">
+  <br><sub>The review page (Tally, a made-up product): read every line, edit it, see each scene, then press Approve.</sub>
+</p>
+
 ## Why people use it
 
 - **$0 per video.** Everything runs on your computer. No subscriptions, no accounts, no API keys.

@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "project": "parcelwise",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Parcelwise connects your shop once, auto-syncs orders, compares carriers, and lets you print up to 50 labels in minutes for zero cost.",
+    "audience": "Small online shop owners overwhelmed by manual order processing.",
+    "problem": "Being buried in orders, wasting time on labels and shipping rates.",
+    "features": [
+      {
+        "name": "Auto-Order Sync",
+        "detail": "Connect shop once; new orders appear ready to ship immediately.",
+        "proofShot": "Clean interface where a new order appears automatically in a list.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Carrier Comparison",
+        "detail": "Compare 4 carriers side by side to pick the cheapest rate.",
+        "proofShot": "View displaying multiple carrier options with prices listed next to each other.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Batch Printing",
+        "detail": "Print up to 50 labels in one batch.",
+        "proofShot": "Visual of many labels generating or printing together.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Auto-Tracking",
+        "detail": "Customers get tracking emails automatically.",
+        "proofShot": "Notification icon popping up or email draft appearing with 'Tracking' in the subject.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Zero cost to start, pay only postage.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Automated tracking emails sent to customers.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Friendly, practical, efficient"
+  },
+  "story": {
+    "corePromise": "Parcelwise connects your shop once and handles every new order instantly, letting you print up to 50 labels at a time while comparing carriers to save money—all for zero cost to start.",
+    "message": "Stop drowning in orders. Start shipping free.",
+    "hook": "You're buried in orders, printing labels one by one.",
+    "arc": [
+      "Show the pain of manual work and high rates.",
+      "Reveal Parcelwise solving it: auto-sync, batch print, cheap rates.",
+      "Confirm zero cost and auto-tracking."
+    ],
+    "cta": "Start shipping free with Parcelwise.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with a problem shot (dark), move to solution shots (bright/clean), end on the CTA."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "You're buried in orders, printing labels one by one.",
+      "shows": "A chaotic desk or a screen showing a long list of manual tasks (simulated via 'new' scene since no catalog fits the specific 'buried' visual perfectly without UI proof).",
+      "proves": "Establishes the pain point of manual, slow shipping processes.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A shot showing a cluttered desk or a screen with many pending orders to represent being 'buried'.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Connect your shop once. Every new order shows up ready to ship.",
+      "shows": "A clean interface where a new order appears automatically in a list (simulated via 'new' as no catalog shows 'auto-sync' specifically).",
+      "proves": "Demonstrates the core promise of automatic order synchronization without manual entry.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A screen recording or UI shot showing an order appearing instantly after a 'connection' event.",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Compare four carriers side by side and pick the cheapest rate.",
+      "shows": "A view displaying multiple carrier options with prices listed next to each other (simulated via 'new' as no catalog shows 'auto-sync' specifically).",
+      "proves": "Proves the feature of comparing rates to save money.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A UI shot showing a comparison table or list of carriers with highlighted low rates.",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "Print up to fifty labels in one batch. Done in minutes.",
+      "shows": "A visual of many labels generating or printing together (simulated via 'new').",
+      "proves": "Shows the efficiency of batch processing and speed.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A shot showing a stack of printed labels or a progress bar filling for 50 items.",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Customers get tracking emails automatically. You pay only postage.",
+      "shows": "A notification icon popping up or an email draft appearing with 'Tracking' in the subject (simulated via 'new').",
+      "proves": "Confirms the automation of customer communication and the zero-cost model.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A visual of a tracking number being generated or an email sent automatically.",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Start shipping free. That's Parcelwise.",
+      "shows": "The Parcelwise logo on a clean background with the text 'Start shipping free'.",
+      "proves": "Reinforces the brand and the core promise of zero cost to start.",
+      "scene": "end-card (metaphor)",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage showing the specific '4 carriers side by side' UI? If not, scene 3 must be described as a metaphor or generic shot.",
+    "Can we simulate the 'batch print' visual without real footage?"
+  ]
+}

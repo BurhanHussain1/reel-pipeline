@@ -3298,3 +3298,51 @@ test("a clock time written in words isn't a claim either", async () => {
     ["3"],
   );
 });
+
+test("expectedSha follows Hugging Face's own redirects to the published SHA-256, and gives up off-site", async () => {
+  const { expectedSha } = await import("./models.mjs");
+  const sha = "a".repeat(64);
+  const res = (h) => ({ headers: { get: (k) => h[k] ?? null } });
+  const seen = [];
+  const hf = async (u) => {
+    seen.push(u);
+    return u.endsWith("/old/f.bin")
+      ? res({ location: "/new/f.bin" })
+      : res({ "x-linked-etag": `"${sha}"`, location: "https://cdn.example/x" });
+  };
+  assert.equal(await expectedSha("https://huggingface.co/old/f.bin", hf), sha);
+  assert.deepEqual(seen, [
+    "https://huggingface.co/old/f.bin",
+    "https://huggingface.co/new/f.bin",
+  ]);
+  assert.equal(
+    await expectedSha("https://x.example/f", async () =>
+      res({ location: "https://cdn.example/y" }),
+    ),
+    null,
+  );
+  assert.equal(
+    await expectedSha("https://x.example/f", async () =>
+      res({ "x-linked-etag": '"abc"' }),
+    ),
+    null,
+  );
+});
+
+test("doctor counts the render browser only when the download finished", async () => {
+  const { renderBrowserReady } = await import("./doctor.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-"));
+  const v = path.join(dir, "158.0-remotion-v3");
+  fs.mkdirSync(v);
+  fs.writeFileSync(path.join(v, "chromium-headless-shell-win-x64.zip"), "");
+  fs.writeFileSync(path.join(v, "download.lock"), "");
+  assert.equal(renderBrowserReady(dir), false, "a cut-off download");
+  fs.mkdirSync(path.join(v, "chrome-headless-shell-win64"));
+  fs.writeFileSync(
+    path.join(v, "chrome-headless-shell-win64", "chrome-headless-shell.exe"),
+    "",
+  );
+  fs.writeFileSync(path.join(v, "VERSION"), "158.0");
+  assert.equal(renderBrowserReady(dir), true);
+  assert.equal(renderBrowserReady(path.join(dir, "missing")), false);
+});
