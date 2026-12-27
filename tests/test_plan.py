@@ -332,3 +332,46 @@ def test_import_writes_plan_json_and_never_overwrites(tmp_path: Path) -> None:
     again = subprocess.run(run, capture_output=True, text=True)
     assert again.returncode == 2 and "exists" in again.stdout
     assert (tmp_path / "plan.json").read_text("utf8") == first
+
+
+def test_storyboard_command_prints_the_plans_storyboard(tmp_path: Path) -> None:
+    from studio_api.models import storyboard_hash
+    from studio_api.plan_import import storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(storyboard_to_plan(sb, aspect="16:9")), "utf8")
+    run = [sys.executable, "-m", "studio_api.plan", "storyboard"]
+    out = subprocess.run([*run, str(path)], capture_output=True, text=True, encoding="utf8")
+    assert out.returncode == 0, out.stdout
+    assert storyboard_hash(json.loads(out.stdout)) == storyboard_hash(sb)
+    path.write_text(json.dumps(plan(shots=[shot("s1", sec=6)])), "utf8")  # "s1" is not a scene id
+    bad = subprocess.run([*run, str(path)], capture_output=True, text=True)
+    assert bad.returncode == 2 and "cannot export" in bad.stdout
+
+
+def test_script_step_finds_python_from_another_folder(tmp_path: Path) -> None:
+    script = (
+        "import {planStoryboard} from './scripts/studio/videoscript.mjs';"
+        "console.log(planStoryboard(process.argv[1]).scenes.length)"
+    )
+    from studio_api.plan_import import storyboard_to_plan
+
+    path = tmp_path / "plan.json"
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    path.write_text(json.dumps(storyboard_to_plan(sb, aspect="16:9")), "utf8")
+    module = (Path(__file__).parents[1] / "scripts/studio/videoscript.mjs").as_uri()
+    out = subprocess.run(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            script.replace("./scripts/studio/videoscript.mjs", module),
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,  # not the repo: planStoryboard must run Python from the repo root itself
+    )
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == str(len(sb["scenes"]))
