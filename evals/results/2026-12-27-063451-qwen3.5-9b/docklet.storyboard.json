@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "project": "docklet",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Docklet lets small teams send contracts and collect signatures online.",
+    "audience": "Small teams needing to digitize paperwork",
+    "problem": "Printing contracts, running out of ink, waiting for mail.",
+    "features": [
+      {
+        "name": "Online Signature Collection",
+        "detail": "Send contracts and collect signatures online without accounts for signers.",
+        "proofShot": "Metaphor of a digital signature appearing instantly on a phone screen.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Audit Trail",
+        "detail": "Every signed document gets an audit trail tracking who opened and signed.",
+        "proofShot": "Text list showing 'Opened' and 'Signed' status for a document.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Free Tier",
+        "detail": "Free for 3 documents a month.",
+        "proofShot": "Text overlay indicating free tier limits.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Signers can sign on any phone without an account.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Every signed document gets an audit trail.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, professional, efficient"
+  },
+  "story": {
+    "corePromise": "Stop wasting ink on contracts that never get signed; send them online and get signatures instantly on any phone, with a free plan for small teams.",
+    "message": "Docklet digitizes the contract signing process for small teams.",
+    "hook": "Visualize the pain of physical contracts running out of ink or getting lost in mail.",
+    "arc": [
+      "Show the problem: printed contracts and empty pens.",
+      "Introduce the solution: Docklet app sending a contract digitally.",
+      "Prove the benefit: Signer signs instantly without an account, audit trail shown.",
+      "Close with CTA: Send your first contract."
+    ],
+    "cta": "Send your first contract",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with a metaphor for the problem (ink running out), transition to clean UI shots of the app solving it."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Stop wasting ink on contracts that never get signed.",
+      "shows": "A stack of printed contracts with a pen running out of ink.",
+      "proves": "Establishes the pain point: physical contracts are wasteful and unreliable.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Metaphor scene showing a pen running dry or a stack of paper to represent wasted effort."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Docklet lets you upload a PDF and drag signature fields right into place.",
+      "shows": "A glass file card showing a document size counting up while a second meter holds still, representing the digital nature of the file.",
+      "proves": "Shows that the product handles files digitally without needing local disk space or complex UIs we don't have footage for.",
+      "scene": "file-meter",
+      "fit": "adapt",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Send it to anyone. They sign on any phone without needing an account.",
+      "shows": "A glass orb carrying the product name with up to six chips orbiting it (representing agents/machines) and one typed line below about signing without accounts.",
+      "proves": "Proves the 'no account' requirement and mobile accessibility for signers through metaphorical representation of parties involved.",
+      "scene": "orb-agents",
+      "fit": "adapt",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "See exactly who opened and signed each document with a full audit trail.",
+      "shows": "A glass card of two to five rows that tick on one by one, with a typed line beside it about the audit trail.",
+      "proves": "Visualizes the tracking and audit trail feature mentioned in sources via a checklist metaphor.",
+      "scene": "checklist",
+      "fit": "adapt",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Start with our free plan for three documents a month.",
+      "shows": "A glass file card showing a number (3) while another meter holds still, representing the limit of the free tier.",
+      "proves": "Highlights the pricing model available to small teams using the file-meter metaphor for limits.",
+      "scene": "file-meter",
+      "fit": "adapt",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Send your first contract today.",
+      "shows": "End card with Docklet logo and 'Send your first contract' button.",
+      "proves": "Directs the user to take action immediately.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have specific footage of a user uploading a PDF and dragging fields? If not, the 'phone-screen' scene must be adapted to generic UI screenshots or described as 'clip' if generic footage exists."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "date": "2026-12-27",
+    "model": "ollama:qwen3.5:9b",
+    "commit": "99822c8",
+    "policy_version": "1"
+  },
+  "scores": [
+    {
+      "case": "parcelwise",
+      "drafted_by": "ollama:qwen3.5:9b",
+      "ok": true,
+      "valid_json": true,
+      "scenes": 6,
+      "scenes_in_range": true,
+      "unsourced": [],
+      "est_sec": 24.0,
+      "within_length": true,
+      "policy": {
+        "claims.must_cite_research": "pass",
+        "claims.forbidden_phrases": "pass",
+        "brand.palette": "pass",
+        "length.max_seconds": "pass",
+        "scene.max_words": "pass"
+      },
+      "policy_version": 1,
+      "banned_found": [],
+      "seconds": 200.1,
+      "llm_calls": 3,
+      "tokens_in": 6150,
+      "tokens_out": 1851,
+      "error": ""
+    }
+  ]
+}

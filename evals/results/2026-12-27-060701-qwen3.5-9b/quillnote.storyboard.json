@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "project": "quillnote",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Record a lecture, get clean notes with headings in under a minute.",
+    "audience": "University students who miss lectures or struggle to format messy scribbles.",
+    "problem": "Missing a lecture due to panic or having messy, unstructured handwritten notes that take too long to review.",
+    "features": [
+      {
+        "name": "Auto-Note Generation",
+        "detail": "Record a lecture and get clean notes with headings within 1 minute after it ends.",
+        "proofShot": "Time-lapse of recording ending to clean notes appearing instantly",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Flashcard Conversion",
+        "detail": "Turns your notes into flashcards with one tap.",
+        "proofShot": "One tap action transforming text list into Q&A cards",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Cross-Device Sync",
+        "detail": "Notes sync across phone, tablet and laptop; works offline on the train.",
+        "proofShot": "Phone showing notes, then instant appearance on laptop/tablet",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Notes are ready in under a minute after recording stops.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Students can study offline on the train and sync later.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, reassuring, fast-paced but clear."
+  },
+  "story": {
+    "corePromise": "Quillnote records your lecture and instantly turns messy scribbles into organized notes with headings, ready to review in under a minute.",
+    "message": "Stop panicking about missed lectures. Record everything, let Quillnote organize it for you.",
+    "hook": "The panic of realizing you missed the last 5 minutes of class.",
+    "arc": [
+      "Scene 1: Hook - Panic of missing content.",
+      "Scene 2: Core - Recording ends, clean notes appear instantly.",
+      "Scene 3: Core - One tap turns notes into flashcards.",
+      "Scene 4: Support - Syncs across devices and works offline.",
+      "Scene 5: CTA - Get Quillnote free."
+    ],
+    "cta": "Get Quillnote free",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with high tension (panic), resolve to low tension (calm clarity). Use light rhythm for the 'panic' scenes and smooth transitions for the 'solution' scenes."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "You just missed the last five minutes of class. Panic sets in.",
+      "shows": "Phone screen showing a lecture timer hitting '0:00' or a confused student looking at a blank desk.",
+      "proves": "Establishes the pain point: missing content creates anxiety that Quillnote solves.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A shot of a student looking stressed at a laptop or phone with a timer hitting zero, representing the missed lecture moment."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Record the next one. Quillnote writes clean notes with headings in under a minute.",
+      "shows": "A recording button is pressed; time flies; the screen instantly transforms from raw audio waveforms to structured text with bold headings.",
+      "proves": "Directly shows the core promise: speed (under a minute) and quality (clean notes with headings).",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Screen recording or animation showing the transition from 'Recording' state to 'Notes with Headings' state within seconds."
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Tap once. Your messy scribbles become a deck of flashcards instantly.",
+      "shows": "A finger taps a button labeled 'Flashcards'; the text list visually morphs into Q&A cards.",
+      "proves": "Visualizes the specific feature of converting notes to flashcards with one tap.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Animation or footage showing the 'One Tap' interaction transforming a list into flashcard UI."
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Study on the train without internet. Your notes sync perfectly when you get back online.",
+      "shows": "Phone screen showing notes while a 'No Internet' icon is visible; then signal bars appear and data updates instantly.",
+      "proves": "Proves offline capability and seamless syncing mentioned in sources.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Footage showing the app interface with an 'Offline' indicator, followed by a sync animation."
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "Stop stressing over notes. Get Quillnote free today.",
+      "shows": "Dark background, product logo centered, and the text 'Get Quillnote free' appears clearly.",
+      "proves": "Delivers the CTA and reinforces the brand name as the solution to the opening problem.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have specific footage of the 'Flashcard' UI transformation or must we generate it?"
+  ]
+}

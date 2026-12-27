@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "project": "docklet",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Docklet lets small teams send contracts and collect signatures online without accounts.",
+    "audience": "Small teams, freelancers, solopreneurs who need to sign documents quickly.",
+    "problem": "Running out of ink on pens or dealing with messy stacks of printed paper contracts that are hard to track.",
+    "features": [
+      {
+        "name": "No-Login Signing",
+        "detail": "Signers can sign on any phone without an account.",
+        "proofShot": "Visual metaphor for 'Guest' access or a UI element emphasizing ease of entry.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Drag-and-Drop Fields",
+        "detail": "Upload a PDF, drag signature fields into place and send it.",
+        "proofShot": "Metaphor showing the action of placing a field on a document.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Live Tracking",
+        "detail": "You see who has opened and signed each document.",
+        "proofShot": "A list or dashboard view showing status indicators (Opened/Signed).",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Audit Trail",
+        "detail": "Every signed document gets a complete audit trail.",
+        "proofShot": "Close up of a document with a verified seal or timeline graphic.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Eliminates the need for physical ink and paper stacks.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Enables remote signing from any device without setup.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Clean, professional, efficient, calm."
+  },
+  "story": {
+    "corePromise": "Docklet turns messy paper contracts into instant, trackable digital signatures that anyone can use on any phone, no account needed.",
+    "message": "Stop wasting ink on pens. Start sending contracts online instantly.",
+    "hook": "Open with a stack of printed contracts and a pen running out of ink, then a contract signed from a phone.",
+    "arc": [
+      "Visualize the pain: running out of ink, stacks of paper.",
+      "Introduce the solution: Docklet on a phone.",
+      "Show the workflow: Upload, drag fields, send (Core Promise).",
+      "Prove the benefit: Track status and audit trail (Core Promise).",
+      "Call to action: Send your first contract."
+    ],
+    "cta": "Send your first contract.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Start with the user idea (ink running out), transition to clean metaphors since no real footage exists. Keep narration plain and direct."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Your pen runs dry. The stack of contracts keeps growing.",
+      "shows": "A close-up shot of a pen running out of ink next to a messy pile of paper documents.",
+      "proves": "Establishes the pain point: reliance on physical ink and paper is unreliable and messy.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "User Idea Scene: Close-up of pen running out of ink next to a stack of contracts.",
+      "footage": ""
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Docklet turns that mess into one simple digital signature.",
+      "shows": "A glass file card: the word 'Contract' appears, then a second card labeled 'Signed' slides in next to it.",
+      "proves": "Introduces the product as the direct solution to the ink/paper problem using a metaphor for instant conversion.",
+      "scene": "object-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Upload your PDF. Drag the signature fields right where they belong.",
+      "shows": "A document icon floats up, then a 'Signature Field' tile slides onto specific lines of text on the paper.",
+      "proves": "Demonstrates the core workflow of uploading and positioning signatures as described in source U1 using metaphors.",
+      "scene": "object-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "Send it. Anyone can sign on any phone without needing an account.",
+      "shows": "A 'Guest' badge appears next to a phone icon, then a checkmark animates over the document.",
+      "proves": "Proves the 'no account required' feature and cross-device capability from source U1 using metaphors.",
+      "scene": "object-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 5,
+      "role": "core",
+      "say": "Watch exactly who opens the document and who signs it.",
+      "shows": "A list of two documents appears with status badges: 'Opened' and 'Signed' ticking on one by one.",
+      "proves": "Visualizes the tracking feature where users see who has opened and signed each document (Source U1).",
+      "scene": "object-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 6,
+      "role": "support",
+      "say": "Every signature comes with a complete audit trail.",
+      "shows": "A document shows a verified seal and a timeline graphic showing the signing event.",
+      "proves": "Confirms the security and verification aspect of every signed document getting an audit trail (Source U1).",
+      "scene": "object-line",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    },
+    {
+      "id": 7,
+      "role": "cta",
+      "say": "Stop the ink. Start signing with Docklet.",
+      "shows": "End card with the Docklet logo and the text 'Send your first contract' on a dark background.",
+      "proves": "Delivers the core promise and directs the user to the call to action (Source U1).",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": "",
+      "footage": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have actual screen recording footage for the 'Upload' and 'Drag fields' actions in the phone-screen catalog item? (Currently using metaphors because footage is missing)."
+  ]
+}

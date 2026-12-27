@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "project": "stackhound",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Stackhound watches servers, groups errors by commit, and alerts teams in under 30 seconds.",
+    "audience": "Developers and DevOps engineers dealing with server errors.",
+    "problem": "Receiving generic error alerts without knowing the root cause or which code change triggered them.",
+    "features": [
+      {
+        "name": "Root Cause Analysis",
+        "detail": "Identifies why an error happened and links it to the specific commit.",
+        "proofShot": "Shows a terminal command output linking an error to a commit hash.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Error Grouping",
+        "detail": "Groups repeated errors into single issues.",
+        "proofShot": "Visualizes multiple alerts merging into one grouped issue card.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Fast Alerts",
+        "detail": "Sends notifications to team chat or email within 30 seconds.",
+        "proofShot": "Shows a notification appearing rapidly after an error event.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Stackhound tells you why an error happened, not just that it happened.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Alerts go to your team chat or email in under 30 seconds.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Setup is one line in your config.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, developer-focused, dark terminal aesthetic."
+  },
+  "story": {
+    "corePromise": "Stackhound instantly tells you why a server error happened and links it to the exact code change, so you can fix it fast.",
+    "message": "Stop guessing. See the commit that broke your build in seconds.",
+    "hook": "Start at 3 AM with a pager going off, then the fix found fast.",
+    "arc": [
+      "Hook: The panic of an early morning error alert.",
+      "Core: Stackhound instantly identifies the root cause and the specific commit responsible.",
+      "Support: Alerts reach the team in seconds; setup is effortless.",
+      "CTA: Try Stackhound free."
+    ],
+    "cta": "Try Stackhound free",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Dark terminal look. Fast cuts matching the '3 AM' urgency but with a calm, premium voiceover pace."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Three AM. The pager screams.",
+      "shows": "A dark screen showing a terminal window with a red error log flashing, then a visual representation of a vibrating phone or pager icon.",
+      "proves": "Establishes the pain point: urgent, unknown errors at night.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A dark terminal screen showing an error log and a visual cue for an alert (like a vibrating phone icon) to represent the 'pager' sound."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Stackhound watches your servers. It tells you why an error happened, not just that it happened.",
+      "shows": "The terminal window transforms; the red error log is replaced by a clear analysis card showing 'Root Cause: Null Pointer in Service X' and a link to a commit hash.",
+      "proves": "Visualizes the core promise: explaining the 'why' immediately.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A terminal UI showing an error transforming into a root cause analysis card with a commit link."
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "It groups repeated errors into one issue and links each to the specific commit.",
+      "shows": "Multiple error icons from different times float in and merge into a single 'Issue #123' card. A dashed line connects this card to a code repository view highlighting a specific commit.",
+      "proves": "Demonstrates error grouping and the link to the specific code change.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Animation of multiple error icons merging into one issue card, with a visual line connecting to a commit hash."
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "Alerts hit your team chat or email in under 30 seconds.",
+      "shows": "A notification bubble slides across the screen from left to right with a timestamp counter rapidly ticking up to '28s', then stopping at '30s' before fading out.",
+      "proves": "Proves the speed of delivery (under 30 seconds) visually via the timer.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A visual counter or sliding notification showing time passing rapidly to demonstrate 'under 30 seconds'."
+    },
+    {
+      "id": 5,
+      "role": "support",
+      "say": "Setup takes just one line in your config.",
+      "shows": "A cursor types a single line of text into a configuration file. The terminal instantly turns green and displays 'Stackhound Active'.",
+      "proves": "Shows the simplicity of setup with the specific claim 'one line' and the result 'Active'.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A terminal scene showing a single line being typed and the system activating."
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Stop guessing. Try Stackhound free today.",
+      "shows": "The screen clears to a clean dark background. The Stackhound logo appears with the word 'Free' highlighted, and a subtle pulse animation draws attention to it.",
+      "proves": "Delivers the call to action clearly without clutter, reinforcing the 'free' aspect.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": ""
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage of a specific error log or terminal output to use for the 'hook' scene, or must we generate a generic representation?"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "project": "parcelwise",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Ship orders instantly with Parcelwise.",
+    "audience": "Small online shop owners overwhelmed by manual shipping tasks.",
+    "problem": "Being buried in orders and wasting time on labels, rates, and tracking.",
+    "features": [
+      {
+        "name": "Auto-order sync",
+        "detail": "Connect once to see all new orders ready to ship.",
+        "proofShot": "Finder window showing order list appearing automatically.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Carrier comparison",
+        "detail": "Compare 4 carriers side-by-side to pick the cheapest rate.",
+        "proofShot": "Sky-rail showing three cards with carrier icons and rates.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Batch printing",
+        "detail": "Print up to 50 labels in one batch.",
+        "proofShot": "Terminal or Finder showing a batch of 50 files generated.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Free tracking emails",
+        "detail": "Customers get tracking emails automatically.",
+        "proofShot": "Chat reel showing an automated message sent to a customer.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "Starts at 0 dollars; you pay only the postage.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Connect your shop once and every new order shows up ready to ship.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Friendly, practical, efficient."
+  },
+  "story": {
+    "corePromise": "Parcelwise connects your shop so you can print labels, compare carriers, and email tracking for free—starting at $0.",
+    "message": "Stop drowning in orders. Parcelwise handles the shipping work instantly.",
+    "hook": "You're buried in orders; shipping is taking all day.",
+    "arc": [
+      "Show the pain of manual shipping.",
+      "Introduce Parcelwise as the instant fix for labels and rates.",
+      "Prove the free tracking and batch efficiency.",
+      "End with the zero-cost promise."
+    ],
+    "cta": "Start shipping free.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Use object-line for metaphors of 'buried' work vs 'free' space. Keep narration plain and fast."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "You're buried in orders; shipping is taking all day.",
+      "shows": "Object-line: A heavy stack of paper packages crushing a small shop counter.",
+      "proves": "Visualizes the pain of being overwhelmed by manual shipping tasks.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Object-line metaphor for 'buried' work."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Connect once. New orders appear ready to ship instantly.",
+      "shows": "Finder-info: A drive listing where new order folders appear with zero bytes on disk.",
+      "proves": "Proves 'connect once' and 'ready to ship' using the 'Zero bytes on disk' proof point from source U1.",
+      "scene": "new",
+      "fit": "adapt",
+      "newSceneNeed": "Adapt finder-info to show order folders appearing."
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Compare four carriers side by side and pick the cheapest rate.",
+      "shows": "Sky-rail: Three glass cards sliding over a sky clip showing carrier icons and rates.",
+      "proves": "Shows the 'compare 4 carriers' feature visually with captions for rates.",
+      "scene": "sky-rail",
+      "fit": "template",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 4,
+      "role": "core",
+      "say": "Print up to fifty labels in one batch. Done.",
+      "shows": "Terminal: Commands typed showing 'batch_print_50' with output lines confirming success.",
+      "proves": "Proves the 'batch printing' capability and speed.",
+      "scene": "terminal",
+      "fit": "template",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 5,
+      "role": "core",
+      "say": "Customers get tracking emails automatically. No extra cost.",
+      "shows": "Chat reel: A conversation where an agent sends a tracking link to a customer.",
+      "proves": "Proves the automated tracking email feature.",
+      "scene": "chat",
+      "fit": "template",
+      "newSceneNeed": ""
+    },
+    {
+      "id": 6,
+      "role": "cta",
+      "say": "Start shipping free. Just the postage.",
+      "shows": "End-card: Product mark and name with tagline 'Start shipping free'.",
+      "proves": "Delivers the core promise of zero cost beyond postage.",
+      "scene": "end-card",
+      "fit": "template",
+      "newSceneNeed": ""
+    }
+  ],
+  "openQuestions": []
+}

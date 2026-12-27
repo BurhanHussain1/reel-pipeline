@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "project": "lumawatt",
+  "draftedBy": "ollama:qwen3.5:9b",
+  "findings": {
+    "oneLiner": "Smart plugs that show live watts and cost, with Wi-Fi scheduling.",
+    "audience": "Homeowners wanting to track energy usage and save money without buying a hub.",
+    "problem": "Standby lights waste money; users don't know how much power or cost their devices use until they check a bill.",
+    "features": [
+      {
+        "name": "Live Wattage & Cost",
+        "detail": "Shows real-time power consumption and monthly cost for each plugged-in device.",
+        "proofShot": "App interface showing live watts and cost readout on a specific device card.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Scheduling",
+        "detail": "Set schedules so devices switch off automatically at night.",
+        "proofShot": "App schedule view or UI showing a device turning off at a set time.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "No Hub Required",
+        "detail": "Works with existing home Wi-Fi; no extra hub needed to install.",
+        "proofShot": "Visual confirmation of Wi-Fi connection or lack of hub hardware in the setup.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "name": "Pricing",
+        "detail": "Single plug costs 19 dollars; pack of 4 costs 59 dollars.",
+        "proofShot": "Product image or text overlay listing the specific prices.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "proofPoints": [
+      {
+        "claim": "You can see exactly how much power and cost each device uses right now.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Automate your home by setting schedules to turn devices off at night.",
+        "sources": [
+          "U1"
+        ]
+      },
+      {
+        "claim": "Installation is simple because it connects to your Wi-Fi without a hub.",
+        "sources": [
+          "U1"
+        ]
+      }
+    ],
+    "tone": "Calm, premium, factual."
+  },
+  "story": {
+    "corePromise": "Meet Lumawatt: smart plugs that show you exactly how much power and cost each device uses, letting you automate savings with simple schedules and no hub required.",
+    "message": "Stop guessing your energy waste. See the live watts and cost on every device. Set schedules to turn them off at night. Works with your Wi-Fi. No hub needed. Meet Lumawatt.",
+    "hook": "Open on a dark living room full of glowing standby lights. Show the app reading watts and cost.",
+    "arc": [
+      "Hook: Dark room, glowing lights, problem of waste.",
+      "Core: App shows live watts/cost, proving visibility.",
+      "Support: Schedules turn devices off, proving automation.",
+      "Support: Wi-Fi connection, no hub needed, proving ease.",
+      "CTA: Pricing and brand sign-off."
+    ],
+    "cta": "Meet Lumawatt. See the cost of your home.",
+    "format": "16:9",
+    "targetSec": 40,
+    "styleNotes": "Calm premium pace. Dark lighting for the problem, bright/clean UI for the solution. Focus on the specific numbers from sources."
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "role": "hook",
+      "say": "Your living room is dark, but these glowing lights are costing you money every single night.",
+      "shows": "Dark living room shot with multiple standby lights glowing. App UI overlay showing a high cost number for the house.",
+      "proves": "Establishes the pain point: invisible energy waste and cost in a home setting.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "A dark living room shot with glowing standby lights, overlaid with app UI showing total cost."
+    },
+    {
+      "id": 2,
+      "role": "core",
+      "say": "Meet Lumawatt. Plug it in and open the app to see live watts and the monthly cost for that device.",
+      "shows": "Close up of a Lumawatt plug on a lamp. App screen clearly displaying 'Live Watts' and '$ Cost' for that specific lamp.",
+      "proves": "Demonstrates the core promise: visibility into power usage and cost via the app.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Product shot of plug + App UI screenshot showing live watts and cost readout."
+    },
+    {
+      "id": 3,
+      "role": "core",
+      "say": "Set a schedule so the device automatically switches off at night. Stop paying for power you don't use.",
+      "shows": "App UI showing a schedule timeline where the specific device icon turns red/off at '10 PM'.",
+      "proves": "Shows the automation feature solving the cost problem identified in the hook.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "App UI screenshot demonstrating the schedule setting for a device turning off automatically."
+    },
+    {
+      "id": 4,
+      "role": "support",
+      "say": "It works with your home Wi-Fi. You don't need to buy or install an extra hub.",
+      "shows": "Visual of the plug connecting to a router icon (Wi-Fi symbol) or text overlay 'No Hub Needed'.",
+      "proves": "Addresses the installation barrier and compatibility concern.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Graphic showing Wi-Fi connection or text confirming no hub is required."
+    },
+    {
+      "id": 5,
+      "role": "cta",
+      "say": "One plug costs nineteen dollars. A pack of four is fifty-nine. Meet Lumawatt.",
+      "shows": "Product shot of the plug with price tag '19' and a pack of 4 with price '59'. Ends with Logo-draw style sign-off.",
+      "proves": "Provides pricing proof and final brand reinforcement.",
+      "scene": "new",
+      "fit": "new",
+      "newSceneNeed": "Product image with prices listed, transitioning to logo."
+    }
+  ],
+  "openQuestions": [
+    "Do we have footage of the actual app UI showing live watts/cost? If not, scene 2 and 3 must be 'new' or use generic UI mockups if allowed by policy (currently restricted to FOOTAGE or new scenes).",
+    "Is there specific footage for the plug connecting to Wi-Fi without a hub?"
+  ]
+}

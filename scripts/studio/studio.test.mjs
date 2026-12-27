@@ -3261,6 +3261,44 @@ test("missing ComfyUI doesn't block a video; a missing writer or tool does", asy
   );
 });
 
+test("a clock time sets a scene, it isn't a claim; a number next to it still is", async () => {
+  const { findNumbers } = await import("./numbers.mjs");
+  const digits = (s) => findNumbers(s).map((n) => n.digits);
+  assert.deepEqual(digits("It's 3 AM. Your pager goes off."), []);
+  assert.deepEqual(digits("At 11:30 p.m. the build breaks."), []);
+  assert.deepEqual(digits("Up at 7 o'clock, shipped by 9pm."), []);
+  assert.deepEqual(digits("3 AM alerts, fixed in 40 seconds"), ["40"]);
+  assert.deepEqual(digits("Cuts 3 amps of draw"), ["3"]);
+});
+
+test("copyEditPass asks the editor to fix an invented number even when the length is fine, and keeps the fix", async () => {
+  const invented = AGENCY.map((l, i) =>
+    i === 0 ? "You lost the last five minutes of work. Again?" : l,
+  );
+  const prompts = [];
+  const out = await copyEditPass(copySb(invented), {
+    sources: COPY_SRC,
+    llm: async (system, prompt) => {
+      prompts.push(prompt);
+      return reply(AGENCY);
+    },
+  });
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0], /"five" is not in the FACTS/);
+  assert.equal(out.accepted, true);
+  assert.equal(out.storyboard.scenes[0].say, AGENCY[0]);
+});
+
+test("a clock time written in words isn't a claim either", async () => {
+  const { findNumbers } = await import("./numbers.mjs");
+  assert.deepEqual(findNumbers("It's three AM. The pager screams."), []);
+  assert.deepEqual(findNumbers("Back at twelve o'clock"), []);
+  assert.deepEqual(
+    findNumbers("three hours saved").map((n) => n.digits),
+    ["3"],
+  );
+});
+
 test("expectedSha follows Hugging Face's own redirects to the published SHA-256, and gives up off-site", async () => {
   const { expectedSha } = await import("./models.mjs");
   const sha = "a".repeat(64);
