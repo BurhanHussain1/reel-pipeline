@@ -33,7 +33,10 @@ const run = (cmd, args, opts = {}) =>
   spawnSync(cmd, args, { stdio: "inherit", cwd: ROOT, ...opts }).status === 0;
 
 async function ask(question, def = false) {
-  if (YES) return true;
+  if (YES) {
+    console.log(`✓ yes (--yes): ${question}`); // say what --yes accepted, sudo and install scripts included
+    return true;
+  }
   if (!process.stdin.isTTY) {
     // nobody to ask: download nothing (use --yes to accept everything)
     console.log(
