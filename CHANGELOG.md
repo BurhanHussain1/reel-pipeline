@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] — A first install that finishes, 6 of 6 evals (2026-12-27)
+
+### Added
+
+- **Setup checks each model download** against the SHA-256 Hugging Face publishes; a corrupt file is refused (#305).
+- **CI runs on Windows** too: the studio tests and pytest (#307).
+- **README:** the hero is a video the studio made start to finish (SpaceFS), with the coding-agent film below it;
+  a recording of the review page (#299, #301).
+
+### Fixed
+
+- **Setup downloads Remotion's render browser,** which a fresh clone lacked, so setup no longer ends with a
+  problem (#303); doctor counts it only when the download finished (#311).
+- **`--yes` prints every command it accepts,** system installers included (#309).
+- **Writer:** a clock time ("3 AM") is no longer an unsourced claim, and the copy edit removes numbers the research
+  doesn't hold. Evals: `qwen3.5:9b` passes 6 of 6 (#313).
+
 ## [0.3.1] — Setup that finishes, honest docs (2026-12-27)
 
 ### Added
@@ -200,6 +217,7 @@ renderer; this release turns it into a local launch-video studio with an approva
 - `--look metaphor` is the only tuned look for the writer; without `--look` it picks from the whole catalog.
 - The studio made only 16:9 videos in this release (9:16 and 1:1 came after it, with `--aspect`).
 
+[0.3.2]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.3.2
 [0.3.1]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Reh1t/reel-pipeline/releases/tag/v0.2.0
