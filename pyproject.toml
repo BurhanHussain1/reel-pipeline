@@ -1,6 +1,6 @@
 [project]
 name = "nollaframe-studio-api"
-version = "0.3.1"
+version = "0.3.2"
 description = "Typed, audited state for the NollaFrame studio: one service, driven over HTTP and MCP."
 requires-python = ">=3.11"
 license = "MIT"
