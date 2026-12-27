@@ -20,6 +20,10 @@ import {
   findNumbers,
   numberSourced,
 } from "./storyboard.mjs";
+import {
+  researchText,
+  unsourcedNumbers as unsourcedNumbersIn,
+} from "./numbers.mjs";
 
 const FACT_CHARS = 2000;
 
@@ -113,7 +117,12 @@ export function judgeCopyEdit(original, edited, ctx = {}) {
   const added = after.unsourced.filter((n) => !before.unsourced.includes(n));
   if (added.length)
     reasons.push(`new numbers not in the research: ${added.join(", ")}`);
-  if (!reasons.length && after.gap === before.gap && after.lint === before.lint)
+  if (
+    !reasons.length &&
+    after.gap === before.gap &&
+    after.lint === before.lint &&
+    after.unsourced.length >= before.unsourced.length
+  )
     reasons.push("no measurable improvement");
   return { accept: reasons.length === 0, reasons, before, after };
 }
@@ -213,7 +222,16 @@ export async function copyEditPass(
   for (let r = 1; r <= rounds;) {
     const budget = budgetFor(best, ref, format);
     const lint = copyLint(best, budget);
-    if (!lint.length) {
+    const research = researchText(sources);
+    const invented = Object.keys(sources).length
+      ? (best.scenes || []).flatMap((s) =>
+          unsourcedNumbersIn(s.say, research).map(
+            (n) =>
+              `scene ${s.id}: "${n.text}" is not in the FACTS; cut it or use a number the FACTS give`,
+          ),
+        )
+      : [];
+    if (!lint.length && !invented.length) {
       if (r === 1 && !history.length)
         log("[copy] the lines are within budget; no copy edit needed");
       break;
@@ -221,6 +239,7 @@ export async function copyEditPass(
     const problems = [
       ...lint.map((p) => p.message),
       ...coreProblems(best, format),
+      ...invented,
     ];
     log(
       `[copy] ${rejected ? "retry" : `round ${r}`}: ${lint.length} copy problem(s), ${narrationSec(best)} s for a ${budget.targetSec} s target; asking the editor…`,

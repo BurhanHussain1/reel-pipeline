@@ -160,6 +160,13 @@ const spelledNumbers = (text) =>
           (Number(digits) > 1 && unit && !NOT_A_UNIT.test(unit))),
     );
 
+/** A time of day ("3 AM", "11:30 p.m.", "7 o'clock") sets a scene; it isn't a claim to source. */
+const CLOCK_AFTER = /^(?::[0-5]\d)?\s*(?:[ap]\.?m\b\.?|o['’]clock\b)/i;
+const isClockTime = (s, { index, text, digits }) =>
+  /^\d{1,2}$/.test(digits) &&
+  ((Number(digits) <= 24 && CLOCK_AFTER.test(s.slice(index + text.length))) ||
+    /\d{1,2}:$/.test(s.slice(Math.max(0, index - 3), index)));
+
 /** Numbers in a text with the word after them: [{text, digits, unit}] ("48.6 gigabytes" → "48.6", "gigabytes"). */
 export const findNumbers = (s) =>
   [
@@ -175,7 +182,11 @@ export const findNumbers = (s) =>
     })),
     ...spelledNumbers(s),
   ]
-    .filter((n) => !isName(n.text, String(s).slice(n.index + n.text.length)))
+    .filter(
+      (n) =>
+        !isName(n.text, String(s).slice(n.index + n.text.length)) &&
+        !isClockTime(String(s), n),
+    )
     .sort((a, b) => a.index - b.index)
     .map(({ index: _, ...n }) => n);
 
