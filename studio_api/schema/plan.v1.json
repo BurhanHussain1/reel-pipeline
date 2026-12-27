@@ -344,6 +344,11 @@
       "title": "Project",
       "type": "string"
     },
+    "draftedBy": {
+      "default": "",
+      "title": "Draftedby",
+      "type": "string"
+    },
     "format": {
       "$ref": "#/$defs/PlanFormat"
     },
@@ -383,6 +388,14 @@
       },
       "title": "Openquestions",
       "type": "array"
+    },
+    "legacyStoryboard": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "default": {},
+      "title": "Legacystoryboard",
+      "type": "object"
     }
   },
   "required": [

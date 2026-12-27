@@ -141,6 +141,7 @@ class Plan(_File):
 
     schema_version: Literal[1] = 1  # files without one are v1; studio_api.plan migrates older versions
     project: str
+    drafted_by: str = ""  # who wrote it: a local model, a person, or "import" of a storyboard's drafter
     format: PlanFormat
     music: PlanMusic | None = None
     brand: str = ""
@@ -148,6 +149,9 @@ class Plan(_File):
     story: Story
     shots: list[Shot]
     open_questions: list[str] = []
+    legacy_storyboard: dict[
+        str, JsonValue
+    ] = {}  # an imported storyboard's other top-level keys, kept as found
 
 
 class Sheet(_File):

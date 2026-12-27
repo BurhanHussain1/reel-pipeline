@@ -1,17 +1,22 @@
 """plan.json: load (migrating older versions) and check the edit plan.
 
-python -m studio_api.plan check <plan.json>    prints the problems; exits 1 when there are any
+python -m studio_api.plan check <plan.json>    prints the problems; exit 1 if there are any, 2 if unreadable
+python -m studio_api.plan import <storyboard.json> [aspect]
+    writes plan.json beside it (never over one); aspect defaults to the one the studio builds
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from studio_api.blocks import BLOCKS
 from studio_api.models import Plan
 
 PLAN_VERSION = 1
@@ -61,6 +66,7 @@ def plan_problems(plan: Plan) -> list[str]:
         seen.add(s.id)
         if not s.layers:
             problems.append(f"{s.id}: no layers")
+        problems += [f'{s.id}: unknown block "{x.block}"' for x in s.layers if x.block not in BLOCKS]
         if (s.dur_sec is None) == (s.dur_beats is None):
             problems.append(f"{s.id}: give exactly one of durSec or durBeats")
             continue
@@ -79,7 +85,50 @@ def plan_problems(plan: Plan) -> list[str]:
     return problems
 
 
+def _aspect_of(sb: dict[str, Any]) -> str:
+    """The aspect the studio builds: story.format, else 16:9 (compose.mjs: story.format || base.aspect)."""
+    from studio_api.plan_import import ASPECTS
+
+    own = sb.get("story", {}).get("format")
+    return str(own) if own in ASPECTS else "16:9"
+
+
+def _publish(out: Path, text: str) -> None:
+    """Write `out` whole or not at all, and never over an existing file."""
+    with tempfile.NamedTemporaryFile("w", encoding="utf8", newline="\n", dir=out.parent, delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        tmp.write_text(text, "utf8", newline="\n")
+        os.link(tmp, out)  # atomic, and raises FileExistsError instead of replacing
+    finally:
+        tmp.unlink()  # our own temp file
+
+
+def import_storyboard(path: Path, aspect: str | None) -> int:
+    from studio_api.plan_import import storyboard_to_plan
+
+    out = path.with_name("plan.json")
+    if out.exists():
+        print(f"{out} exists: not overwritten")
+        return 2
+    try:
+        sb = json.loads(path.read_text("utf8"))
+        aspect = aspect or _aspect_of(sb)
+        data = storyboard_to_plan(sb, aspect)
+        notes = plan_problems(load_plan(data))  # the schema must pass; layout notes are shown, not fatal
+        _publish(out, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"cannot import {path}: {type(e).__name__}: {e}")
+        return 2
+    for n in notes:  # e.g. a short script: lengths are an estimate until the voice is measured
+        print(f"note: {n}")
+    print(f"{out} ({aspect})")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) in (2, 3) and argv[0] == "import":
+        return import_storyboard(Path(argv[1]), argv[2] if len(argv) == 3 else None)
     if len(argv) != 2 or argv[0] != "check":
         print(__doc__)
         return 2

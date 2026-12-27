@@ -174,3 +174,161 @@ def test_check_command_exits_non_zero_on_problems(tmp_path: Path) -> None:
     bad.write_bytes(b"\xff\xfe{")  # not UTF-8
     assert subprocess.run([*run, str(bad)], capture_output=True).returncode == 2
     assert subprocess.run([*run, str(tmp_path / "missing.json")], capture_output=True).returncode == 2
+
+
+# --- import from storyboards (#335) ---
+
+FIXTURE = Path(__file__).parent / "fixtures" / "tally-demo" / "storyboard.json"
+
+
+def test_every_catalog_scene_is_a_legacy_block() -> None:
+    from studio_api.blocks import BLOCKS
+
+    catalog = json.loads((Path(__file__).parents[1] / "scripts/studio/scene-catalog.json").read_text("utf8"))
+    assert {f"legacy.{s['id']}" for s in catalog["scenes"]} | {"legacy.new"} <= set(BLOCKS)
+
+
+def test_unknown_blocks_are_reported() -> None:
+    p = load_plan(plan(shots=[shot("s1", sec=6, layers=[{"block": "legacy.nope"}])]))
+    assert plan_problems(p) == ['s1: unknown block "legacy.nope"']
+
+
+def test_the_studio_speech_rate_matches_node() -> None:
+    from studio_api.blocks import SCENE_MIN_SEC
+    from studio_api.plan_import import WORDS_PER_SEC
+
+    copy = (Path(__file__).parents[1] / "scripts/studio/copy.mjs").read_text("utf8")
+    assert f"export const WORDS_PER_SEC = {WORDS_PER_SEC};" in copy
+    assert f"export const SCENE_MIN_SEC = {SCENE_MIN_SEC};" in copy
+
+
+def test_scene_length_follows_the_studio_rule() -> None:
+    from studio_api.blocks import MIN_SEC
+    from studio_api.plan_import import scene_seconds
+
+    assert scene_seconds("one two", "end-card") == round(MIN_SEC["end-card"] + 0.2, 2)  # short: the minimum
+    assert scene_seconds(" ".join(["word"] * 20), "end-card") == 8.0  # 20 words at 2.5/s
+    assert scene_seconds("hi", "nope") == 3.2  # no catalog minimum: SCENE_MIN_SEC + 0.2
+
+
+def test_a_storyboard_round_trips_with_the_same_hash() -> None:
+    from studio_api.models import storyboard_hash
+    from studio_api.plan_import import plan_to_storyboard, storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    p = storyboard_to_plan(sb, aspect="16:9")
+    loaded = load_plan(p)  # a valid plan
+    assert [s.layers[0].block for s in loaded.shots] == [f"legacy.{s['scene']}" for s in sb["scenes"]]
+    assert all(s.dur_sec and s.dur_sec > 0 for s in loaded.shots)
+    assert storyboard_hash(plan_to_storyboard(p)) == storyboard_hash(sb)
+
+
+def test_a_storyboard_without_a_version_key_round_trips() -> None:
+    from studio_api.models import storyboard_hash
+    from studio_api.plan_import import plan_to_storyboard, storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    del sb["version"]
+    back = plan_to_storyboard(storyboard_to_plan(sb, aspect="9:16"))
+    assert "version" not in back and storyboard_hash(back) == storyboard_hash(sb)
+
+
+@pytest.mark.parametrize("scene", [{"id": 1.0}, {"id": -1}, {"beat": "stakes"}, {"beat": ""}])
+def test_ids_and_beats_round_trip(scene: dict[str, Any]) -> None:
+    from studio_api.models import Storyboard, storyboard_hash, to_json
+    from studio_api.plan_import import plan_to_storyboard, storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    sb["scenes"][0].update(scene)
+    Storyboard.model_validate(sb)  # a storyboard the studio accepts
+    p = to_json(load_plan(storyboard_to_plan(sb, aspect="9:16")))  # through the typed plan and back
+    back = plan_to_storyboard(p)
+    assert storyboard_hash(back) == storyboard_hash(sb)
+    if "beat" in scene:
+        assert back["scenes"][0]["beat"] == scene["beat"]
+
+
+def test_a_scene_id_that_is_not_whole_is_refused() -> None:
+    from studio_api.plan_import import storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    sb["scenes"][0]["id"] = 1.5
+    with pytest.raises(ValueError, match="whole number"):
+        storyboard_to_plan(sb, aspect="9:16")
+
+
+def test_a_failed_write_leaves_no_plan(tmp_path: Path) -> None:
+    from studio_api.plan import import_storyboard
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    sb["scenes"][0]["say"] = "\ud800"  # an unpaired surrogate: valid JSON, but cannot be written as UTF-8
+    path = tmp_path / "storyboard.json"
+    path.write_text(json.dumps(sb), "utf8")
+    assert import_storyboard(path, None) == 2
+    assert sorted(x.name for x in tmp_path.iterdir()) == ["storyboard.json"]  # no plan.json, no temp file
+
+
+def test_an_edited_voice_line_reaches_the_storyboard() -> None:
+    from studio_api.plan_import import plan_to_storyboard, storyboard_to_plan
+
+    sb = json.loads(FIXTURE.read_text("utf8"))
+    p = storyboard_to_plan(sb, aspect="9:16")
+    p["shots"][0]["say"] = "New line."
+    p["shots"][0]["layers"][0]["block"] = "legacy.stat"
+    scene = plan_to_storyboard(p)["scenes"][0]
+    assert scene["say"] == "New line." and scene["scene"] == "stat"  # the block name is the scene type
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda shot: shot["layers"].append({"block": "legacy.stat"}),  # two layers
+        lambda shot: shot.update(id="s2"),  # not numeric
+        lambda shot: shot.update(id="01"),  # would clash with "1"
+        lambda shot: shot.update(id="²"),  # isdigit() but not int()
+        lambda shot: shot.update(layers=[]),
+        lambda shot: shot["layers"][0]["params"].update(say="x"),  # params clash with the shot
+    ],
+)
+def test_export_refuses_what_a_storyboard_cannot_hold(change: Any) -> None:
+    from studio_api.plan_import import plan_to_storyboard, storyboard_to_plan
+
+    p = storyboard_to_plan(json.loads(FIXTURE.read_text("utf8")), aspect="9:16")
+    change(p["shots"][0])
+    with pytest.raises(ValueError, match=r"storyboard scene|must not hold"):
+        plan_to_storyboard(p)
+
+
+def test_import_takes_the_storyboards_aspect_and_fails_cleanly(tmp_path: Path) -> None:
+    sb = tmp_path / "storyboard.json"
+    data = json.loads(FIXTURE.read_text("utf8"))
+    sb.write_text(json.dumps(data), "utf8")
+    run = [sys.executable, "-m", "studio_api.plan", "import", str(sb)]
+    assert subprocess.run(run, capture_output=True).returncode == 0
+    plan_json = json.loads((tmp_path / "plan.json").read_text("utf8"))
+    assert plan_json["format"]["aspect"] == data["story"]["format"] == "16:9"
+    (tmp_path / "plan.json").rename(tmp_path / "plan.v0.json")
+    data["story"]["format"] = ""  # no aspect: the studio builds 16:9
+    sb.write_text(json.dumps(data), "utf8")
+    (tmp_path / "project.json").write_text('{"format": "9:16"}', "utf8")  # not what compose reads
+    assert subprocess.run(run, capture_output=True).returncode == 0
+    assert json.loads((tmp_path / "plan.json").read_text("utf8"))["format"]["aspect"] == "16:9"
+    (tmp_path / "plan.json").rename(tmp_path / "plan.v1.json")
+    for args in ([str(sb), "16x9"], [str(tmp_path / "missing.json")]):
+        out = subprocess.run([*run[:-1], *args], capture_output=True, text=True)
+        assert out.returncode == 2 and "cannot import" in out.stdout and "Traceback" not in out.stderr
+    assert not (tmp_path / "plan.json").exists()
+
+
+def test_import_writes_plan_json_and_never_overwrites(tmp_path: Path) -> None:
+    sb = tmp_path / "storyboard.json"
+    sb.write_text(FIXTURE.read_text("utf8"), "utf8")
+    run = [sys.executable, "-m", "studio_api.plan", "import", str(sb)]
+    usage = subprocess.run([sys.executable, "-m", "studio_api.plan", "nope"], capture_output=True, text=True)
+    assert "import <storyboard.json>" in usage.stdout
+    assert subprocess.run(run, capture_output=True).returncode == 0
+    first = (tmp_path / "plan.json").read_text("utf8")
+    load_plan(json.loads(first))
+    again = subprocess.run(run, capture_output=True, text=True)
+    assert again.returncode == 2 and "exists" in again.stdout
+    assert (tmp_path / "plan.json").read_text("utf8") == first
