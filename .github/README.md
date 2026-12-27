@@ -9,11 +9,12 @@ Status: early (v0.3), tested on one Windows 11 laptop with an 8 GB NVIDIA card. 
 > Read the **[detailed README](../README.md)** (the README you get when you clone).
 
 <p align="center">
-  <a href="media/launch-2.mp4"><img src="media/launch-2.webp" alt="NollaFrame launch film: watch parts close into a watch, a coin spins on a desk, and the NollaFrame logo ends it" width="720"></a>
+  <a href="media/spacefs.mp4"><img src="media/spacefs.webp" alt="SpaceFS launch video made by reel-pipeline: a shield, agents syncing to one filesystem, a branch graph, and an Apply for Access ending" width="720"></a>
 </p>
 
-<p align="center">NollaFrame's launch film: a coding agent built it with the repo's motion kit and a local voice, not the
-one-command studio below. <a href="https://reh1t.github.io/reel-pipeline/">See more example videos</a></p>
+<p align="center"><b>Made start to finish by reel-pipeline.</b> It read the product page, wrote the story, voiced and
+animated it; we approved the storyboard. <a href="media/spacefs.mp4">Watch with sound (MP4, 32 s)</a>.<br>
+Unofficial example, not affiliated with SpaceFS. <a href="https://reh1t.github.io/reel-pipeline/">See more example videos</a></p>
 
 ## What it does
 
@@ -53,6 +54,18 @@ node scripts/studio.mjs start --product https://your-product.example --idea "A c
 ```
 
 Your browser opens with the script and a picture of every scene. Press **Approve**, and the video is made.
+
+## Go further with a coding agent
+
+The studio above makes the whole video by itself. Pair reel-pipeline with a coding agent and its motion kit, and you
+can go to this level: the watch, the 3D shots and the voice were all made with reel-pipeline on one laptop.
+
+<p align="center">
+  <a href="media/launch-2.mp4"><img src="media/launch-2.webp" alt="NollaFrame launch film: watch parts close into a watch, a coin spins on a desk, and the NollaFrame logo ends it" width="720"></a>
+</p>
+
+<p align="center"><b>NollaFrame's launch film,</b> made with reel-pipeline and a coding agent. The watch is made up.
+<a href="media/launch-2.mp4">Watch with sound (MP4, 48 s)</a></p>
 
 ## Questions
 

@@ -11,17 +11,27 @@
 <!--
   Demo media (made with this repo):
     .github/media/launch-2.webp  (inline preview, keep it under ~10 MB)
+    .github/media/spacefs.mp4  (the hero: made start to finish by the studio)
     .github/media/launch-2.mp4  (the launch film; .gitignore allows *.mp4 in .github/media/ only)
     .github/media/demo.mp4  (our first launch film)
   Never use footage or frames from a reference video, and never show a brand without its owner's permission.
   This film and the web page (site/) may also show unofficial examples, each labelled as not affiliated with the brand.
 -->
 <p align="center">
-  <a href=".github/media/launch-2.mp4"><img src=".github/media/launch-2.webp" alt="NollaFrame launch film: watch parts close into a watch, a coin spins on a desk, and the NollaFrame logo ends it" width="720"></a>
+  <a href=".github/media/spacefs.mp4"><img src=".github/media/spacefs.webp" alt="SpaceFS launch video made by reel-pipeline: a shield, agents syncing to one filesystem, a branch graph, and an Apply for Access ending" width="720"></a>
 </p>
 
-<p align="center"><b>NollaFrame's launch film.</b> It shows where the tool is going. A coding agent built it, rendered in Blender
-on one laptop with a local AI voice; the watch is made up. <a href=".github/media/launch-2.mp4">Watch it with sound (MP4, 48 s)</a>.<br>
+<p align="center"><b>Made start to finish by reel-pipeline:</b> it read the product page, wrote the story, voiced and
+animated it; we approved the storyboard. <a href=".github/media/spacefs.mp4">Watch with sound (MP4, 32 s)</a>.
+Unofficial example, not affiliated with SpaceFS.</p>
+
+<p align="center">
+  <a href=".github/media/launch-2.mp4"><img src=".github/media/launch-2.webp" alt="NollaFrame launch film: watch parts close into a watch, a coin spins on a desk, and the NollaFrame logo ends it" width="560"></a>
+</p>
+
+<p align="center"><b>Add a coding agent and the motion kit, and you get this:</b> NollaFrame's launch film, made with
+reel-pipeline on one laptop: rendered in Blender with a local AI voice; the watch is made up.
+<a href=".github/media/launch-2.mp4">Watch it with sound (MP4, 48 s)</a>.<br>
 Our first film is <a href=".github/media/demo.mp4">here (MP4, 33 s)</a>. The HeyClicky clip in it is an unofficial example, not affiliated with HeyClicky.</p>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-333333.svg)](./LICENSE)
