@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   blinking,
+  DOODLE,
   EXPRESSIONS,
   POSES,
   TWEEN_SEC,
@@ -190,4 +191,18 @@ test("blocks.json: the scene blocks are listed with defaults", () => {
   const { blocks } = JSON.parse(readFileSync("src/plan/blocks.json", "utf8"));
   for (const id of "prop.icon bg.sky bg.paper fx.doodle char.crowd".split(" "))
     assert.ok(blocks.find((b) => b.id === id)?.params, id);
+});
+
+test("skeleton body proportions: shorter limbs and torso give a big-headed figure", () => {
+  const a = poseAt("stand", [], 0).angles;
+  const plain = skeleton(a, 25);
+  const { headR, body } = DOODLE; // the values the char.doodle look draws with
+  const doodle = skeleton(a, headR, 0, body);
+  assert.ok(doodle.hip.y > plain.hip.y, "the hip sits lower on short legs");
+  const ratio = (2 * headR) / -(doodle.head.y - headR);
+  assert.ok(ratio > 0.3 && ratio < 0.45, `head is ${ratio} of the figure`);
+  // no body: the stand pose's joints are where the rig put them before proportions existed
+  const near = (v, want) => Math.abs(v - want) < 1e-6;
+  assert.ok(near(plain.hip.y, -91.314246) && near(plain.neck.y, -149.314246));
+  assert.ok(near(plain.head.y, -177.314246) && near(plain.handF.x, 19.215766));
 });
