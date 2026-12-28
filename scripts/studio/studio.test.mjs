@@ -190,6 +190,29 @@ test("extractPage keeps same-site links (incl. subdomains), drops others and fra
   );
 });
 
+test("extractPage never takes another owner's site for the product's", () => {
+  const found = (home, ...hrefs) =>
+    extractPage(
+      `<body>${hrefs.map((h) => `<a href="${h}">x</a>`).join("")}</body>`,
+      home,
+    ).links.map((l) => l.url);
+  for (const [home, own, other] of [
+    [
+      "https://www.acme.co.uk/",
+      "https://docs.acme.co.uk/a",
+      "https://other.co.uk/a",
+    ],
+    ["https://acme.com.pk/", "https://acme.com.pk/a", "https://other.com.pk/a"],
+    [
+      "https://acme.vercel.app/",
+      "https://acme.vercel.app/a",
+      "https://other.vercel.app/a",
+    ],
+    ["https://app.acme.com/", "https://docs.acme.com/a", "https://acme.org/a"],
+  ])
+    assert.deepEqual(found(home, own, other), [own], home);
+});
+
 test("every catalog scene has an example to follow, so the converter can fill it", () => {
   const ex = sceneExamples();
   const missing = CATALOG.scenes.map((s) => s.id).filter((id) => !ex[id]);
