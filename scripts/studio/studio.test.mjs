@@ -2797,6 +2797,27 @@ test("a new project refuses a reference video that isn't there, and says how to 
   }
 });
 
+test("a product link works without https://, and a product described in words names the project", () => {
+  const id = `t${process.pid}`;
+  const made = (product) => {
+    const p = createProject({ product });
+    fs.rmSync(projectDir(p.slug), { recursive: true, force: true });
+    return p;
+  };
+  for (const [typed, url] of [
+    [`${id}.example`, `https://${id}.example`],
+    [`www.${id}.example/pricing`, `https://www.${id}.example/pricing`],
+    [`https://${id}.example`, `https://${id}.example`],
+  ]) {
+    const p = made(typed);
+    assert.deepEqual([p.slug, p.product.url, p.product.info], [id, url, ""]);
+  }
+  const words = made(`${id} plant sensor for balconies.`);
+  assert.equal(words.slug, `${id}-plant-sensor`); // was "video" for every such product
+  assert.equal(words.product.url, "");
+  assert.equal(words.product.info, `${id} plant sensor for balconies.`);
+});
+
 test("doctor accepts the Node versions package.json asks for", () => {
   for (const v of ["22.18.0", "22.20.1", "24.0.0", "25.1.0"])
     assert.equal(nodeSupported(v), true, v);

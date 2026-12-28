@@ -76,9 +76,14 @@ export function createProject({
     throw new Error(
       "Give the product: a website URL (--product) or a description (--info).",
     );
-  const isUrl = /^https?:\/\//i.test(product || "");
+  product = String(product || "").trim();
+  // "acme.com" or "acme.com/pricing", as people type a site; "Acme" and "A notes app." stay text.
+  if (/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i.test(product))
+    product = `https://${product}`;
+  const isUrl = /^https?:\/\//i.test(product);
   const slug = slugify(
-    name || (isUrl ? product : info.split(/\s+/).slice(0, 3).join(" ")),
+    name ||
+      (isUrl ? product : (product || info).split(/\s+/).slice(0, 3).join(" ")),
   );
   const dir = projectDir(slug);
   if (fs.existsSync(path.join(dir, "project.json")))
