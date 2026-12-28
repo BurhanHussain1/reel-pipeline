@@ -1,11 +1,15 @@
 // caption.karaoke's pure parts (src/plan/karaoke.ts): word timing, line and page chunking, the lit word, RTL and fonts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { FONT_FACES } from "../../src/fontManifest.ts";
+import { hexToRgba, isLightHex } from "../../src/theme.ts";
 import {
+  CAPTION_STYLES,
   activeWord,
+  captionParams,
   chunkPages,
+  emphasized,
   isRtl,
   pageAt,
   scriptFont,
@@ -114,4 +118,121 @@ test("a character no vendored face covers is reported, so the block shows a plac
   assert.deepEqual(uncoveredChars("Hi 🚀", ["Inter"], FONT_FACES), ["🚀"]);
   assert.equal(uncoveredChars("Hi", ["Arial"], FONT_FACES).length, 2); // not vendored
   for (const f of FONT_FACES) assert.ok(existsSync(`public/${f.file}`), f.file); // and every face's file is there
+});
+
+const DEFAULTS = JSON.parse(
+  readFileSync("src/plan/blocks.json", "utf8"),
+).blocks.find((b) => b.id === "caption.karaoke").params;
+const words = (n) =>
+  Array.from({ length: n }, (_, i) => ({
+    text: `w${i}`,
+    start: i * 10,
+    end: i * 10 + 9,
+  }));
+
+test("no style keeps today's caption: the block's own defaults, two lines", () => {
+  const p = captionParams(DEFAULTS, {});
+  assert.deepEqual(p, DEFAULTS);
+  assert.equal(p.style, "");
+  assert.equal(p.lines, 2);
+  assert.equal(captionParams(DEFAULTS, { style: "nope" }).size, DEFAULTS.size); // unknown style: today's look
+  assert.equal(
+    captionParams(DEFAULTS, { style: " Punch " }).size,
+    CAPTION_STYLES.punch.size,
+  );
+});
+
+test("each style sets its chunk size: punch 1-2 words, the others at most 4 a line and 2 lines", () => {
+  const most = {};
+  for (const style of Object.keys(CAPTION_STYLES)) {
+    const p = captionParams(DEFAULTS, { style });
+    assert.ok(p.lines >= 1 && p.lines <= 2, style);
+    assert.ok(p.wordsPerLine >= 1 && p.wordsPerLine <= 4, style);
+    const pages = chunkPages(words(20), p.wordsPerLine, p.lines, 200);
+    most[style] = Math.max(...pages.map((pg) => pg.lines.flat().length));
+  }
+  assert.deepEqual(most, { outline: 3, clean: 4, box: 6, punch: 2 });
+  assert.ok(
+    captionParams(DEFAULTS, { style: "punch" }).size >
+      captionParams(DEFAULTS, { style: "outline" }).size,
+  );
+});
+
+test("a param the plan sets wins over its style; a wrong type falls back to the style", () => {
+  const p = captionParams(DEFAULTS, {
+    style: "punch",
+    wordsPerLine: 3,
+    size: "big",
+  });
+  assert.equal(p.wordsPerLine, 3);
+  assert.equal(p.size, CAPTION_STYLES.punch.size);
+});
+
+test("emphasis matches whole words, any case, around punctuation and curly quotes", () => {
+  const hit = emphasized([
+    "New room",
+    "DON'T",
+    "",
+    2024,
+    "  memories ",
+    "को",
+    {},
+  ]);
+  for (const w of [
+    "NEW",
+    "room,",
+    "“Room”",
+    "don’t",
+    "Memories...",
+    "(new)",
+    "2024.",
+    "को",
+  ])
+    assert.ok(hit(w), w);
+  for (const w of ["newer", "rooms", "don", "5", "", "—", "की", "के"])
+    assert.ok(!hit(w), w); // a Hindi vowel sign is part of the word
+  assert.ok(!emphasized([])("anything"));
+  for (const bad of [{ a: 1 }, null, 7, "a"]) assert.ok(!emphasized(bad)("a")); // never throws
+  const name = emphasized(["Maya", "well", "it's", "simple"]);
+  for (const w of [
+    "Maya’s",
+    "well-known",
+    "WELL.",
+    "it’s",
+    "simple—really",
+    "and/simple",
+  ])
+    assert.ok(name(w), w);
+  for (const w of ["Mayan", "wellness", "it", "its"]) assert.ok(!name(w), w); // "it's" never marks every "it"
+  const bare = emphasized(["let", "that"]);
+  for (const w of ["let's", "That's", "let’s"]) assert.ok(!bare(w), w); // a contraction is not the bare word
+  assert.ok(bare("let") && bare("That"));
+  assert.deepEqual(captionParams(DEFAULTS, { emphasis: "new room" }).emphasis, [
+    "new room",
+  ]); // one string is a list of one
+  assert.deepEqual(DEFAULTS.emphasis, []);
+  assert.equal(DEFAULTS.emphasisColor, ""); // brand default: underline, no colour
+});
+
+test("colours with alpha are read by their colour: #FFFFFFEE is light, #000A dark", () => {
+  assert.ok(isLightHex("#FFFFFFEE"));
+  assert.ok(isLightHex("#FFFE"));
+  assert.ok(!isLightHex("#000000CC"));
+  assert.ok(!isLightHex("#000A"));
+  assert.ok(isLightHex("#fff") && !isLightHex("#1C1C1E"));
+  assert.equal(hexToRgba("#1C1C1E", 0.5), "rgba(28, 28, 30, 0.5)");
+  assert.equal(hexToRgba("#1C1C1EFF", 1), "rgba(28, 28, 30, 1)");
+  assert.equal(hexToRgba("nope", 1), "rgba(56, 189, 248, 1)"); // unchanged fallback
+});
+
+test("emphasis with symbols marks only that form; bare 4/8-letter words are not colours", () => {
+  const m = emphasized(["C++", ".NET", "$5", "5%"]);
+  for (const w of ["C++,", ".NET", "$5.", "5%"]) assert.ok(m(w), w);
+  for (const w of ["C", "net", "5"]) assert.ok(!m(w), w);
+  // markdown accents and ellipses are not symbols: they mark the plain word
+  assert.ok(emphasized(["**now**"])("now"));
+  assert.ok(emphasized(["Wait…"])("Wait,"));
+  assert.ok(emphasized(["...and"])("and"));
+  assert.equal(hexToRgba("face", 1), "rgba(56, 189, 248, 1)"); // unchanged fallback, not #FFAACC
+  assert.ok(isLightHex("#FFFFFFEE"));
 });

@@ -160,25 +160,20 @@ export const THEME_PRESETS: Record<ThemePresetName, ThemePresetSpec> = {
 };
 
 export function hexToRgba(hex: string, alpha: number): string {
-  const cleaned = hex.replace("#", "").trim();
-  const full =
-    cleaned.length === 3
-      ? cleaned
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : cleaned;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-    return `rgba(56, 189, 248, ${alpha})`;
-  }
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
+  const rgb = hexRgb(hex);
+  if (!rgb) return `rgba(56, 189, 248, ${alpha})`;
+  const [r, g, b] = rgb;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 function hexRgb(hex: string): [number, number, number] | null {
-  const cleaned = hex.replace("#", "").trim();
+  // #RGBA and #RRGGBBAA: the alpha is dropped, only the colour is judged
+  const hashed = hex.trim().startsWith("#");
+  const raw = hex.replace("#", "").trim();
+  const cleaned =
+    hashed && (raw.length === 4 || raw.length === 8) // "face" or "beef" is a word, not a colour
+      ? raw.slice(0, raw.length * 0.75)
+      : raw;
   const full =
     cleaned.length === 3
       ? cleaned

@@ -26,6 +26,7 @@ import shared from "./blocks.json";
 import { type DiagramProps, Flow, Process } from "./diagrams";
 import { Callout, Chart, Compare, Gauge } from "./diagramsData";
 import { KaraokeCaption, type KaraokeParams } from "./KaraokeCaption";
+import { captionParams } from "./karaoke";
 import { legacyBlockIds, lookupBlock, sameIds, withDefaults } from "./registry";
 import type { PlanAspect, ShotWord } from "./types";
 
@@ -100,11 +101,11 @@ const LegacyBlock =
   };
 
 /** A layer's params over the block's defaults in blocks.json, wrong types dropped. */
+const defaultsOf = <T,>(id: string): T =>
+  (shared.blocks.find((b) => b.id === id)?.params ?? {}) as T;
+
 const paramsOf = <T,>(id: string, params: Record<string, unknown>): T =>
-  withDefaults(
-    shared.blocks.find((b) => b.id === id)?.params ?? {},
-    params,
-  ) as T;
+  withDefaults(defaultsOf<Record<string, unknown>>(id), params) as T;
 
 const SolidBg: React.FC<BlockProps> = ({ params }) => {
   const { color } = paramsOf<{ color: string }>("bg.solid", params);
@@ -218,7 +219,10 @@ const ParamsBlock =
 const Karaoke: React.FC<BlockProps> = (props) => (
   <KaraokeCaption
     {...props}
-    p={paramsOf<KaraokeParams>("caption.karaoke", props.params)}
+    p={captionParams(
+      defaultsOf<KaraokeParams>("caption.karaoke"),
+      props.params,
+    )}
   />
 );
 

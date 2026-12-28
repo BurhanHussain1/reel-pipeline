@@ -1,4 +1,5 @@
 /** caption.karaoke's pure parts (timing, chunking, script and font coverage), free of Remotion so `node --test` runs them. */
+import { withDefaults } from "./registry.ts";
 import type { ShotWord } from "./types";
 
 export type TimedWord = { text: string; start: number; end: number }; // frames from the shot's start
@@ -142,4 +143,151 @@ export function uncoveredChars(
   return [...new Set(text.replace(/\s/g, ""))].filter(
     (c) => !ranges.some((r) => inRange(c.codePointAt(0) ?? 0, r)),
   );
+}
+
+/**
+ * Shorts caption looks. Each sets params (a param the plan sets still wins) and how words are drawn: `stroke` (outline
+ * width in em), `upper`, `reveal` (a word appears, popping in, as it is spoken), `weight`, `shadow`.
+ * Sizes are px at a 1080 px short side: in 9:16, 84 is a word about 4.5% of the frame's height.
+ */
+export const CAPTION_STYLES = {
+  outline: {
+    size: 84,
+    color: "#FFFFFF",
+    highlight: "#FFFFFF",
+    box: false,
+    wordsPerLine: 3,
+    lines: 1,
+    look: {
+      stroke: 0.2,
+      upper: false,
+      reveal: true,
+      weight: "800",
+      shadow: true,
+    },
+  },
+  clean: {
+    size: 58,
+    color: "#FFFFFF",
+    highlight: "#FFFFFF",
+    box: false,
+    wordsPerLine: 4,
+    lines: 1,
+    look: {
+      stroke: 0.12,
+      upper: false,
+      reveal: false,
+      weight: "800",
+      shadow: true,
+    }, // the edge reads on white too
+  },
+  box: {
+    size: 72,
+    color: "#C7C7CC",
+    highlight: "#FFFFFF",
+    box: true,
+    wordsPerLine: 3,
+    lines: 2,
+    look: {
+      stroke: 0,
+      upper: false,
+      reveal: false,
+      weight: "800",
+      shadow: false,
+    },
+  },
+  punch: {
+    size: 120,
+    color: "#FFFFFF",
+    highlight: "#FFFFFF",
+    box: false,
+    wordsPerLine: 2,
+    lines: 1,
+    look: {
+      stroke: 0.16,
+      upper: true,
+      reveal: true,
+      weight: "800",
+      shadow: true,
+    },
+  },
+} as const;
+
+export type CaptionLook =
+  (typeof CAPTION_STYLES)[keyof typeof CAPTION_STYLES]["look"];
+
+/** The style's preset, or null for "" and unknown names (today's caption). */
+export const captionStyle = (style: unknown) => {
+  const name = typeof style === "string" ? style.trim().toLowerCase() : ""; // a model may write "Punch"
+  return Object.hasOwn(CAPTION_STYLES, name)
+    ? CAPTION_STYLES[name as keyof typeof CAPTION_STYLES]
+    : null;
+};
+
+/** A caption layer's params: the block's defaults, then its style's preset, then what the plan set. */
+export function captionParams<T extends Record<string, unknown>>(
+  defaults: T,
+  raw: Record<string, unknown>,
+): T {
+  const preset: Record<string, unknown> = captionStyle(raw.style) ?? {};
+  // the block's own keys only: the preset's `look` is not a param
+  const base = Object.fromEntries(
+    Object.entries(defaults).map(([k, d]) => [k, preset[k] ?? d]),
+  );
+  // one string ("new room") is a list of one: withDefaults would drop it against the [] default
+  const emphasis =
+    typeof raw.emphasis === "string" ? [raw.emphasis] : raw.emphasis;
+  return withDefaults(base as T, { ...raw, emphasis });
+}
+
+// A word without its surrounding punctuation, any case; curly apostrophes read as straight ones.
+const bare = (w: string) =>
+  w
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+$/gu, ""); // marks stay: "को" is not "की"
+
+// A word without its sentence punctuation only: "C++," -> "c++", "$5." -> "$5".
+const literal = (w: string) =>
+  w
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/^["'\u201C\u201D([]+|[.,!?;:"'\u201C\u201D)\]]+$/g, "");
+
+/**
+ * A test for the plan's `emphasis` words: whole words, any case, punctuation ignored; "Maya" also marks "Maya's"
+ * (a possessive; contractions like "let's" or "that's" are not forms of "let" or "that"), and "well" marks "well-known".
+ * Each word of an entry is marked on its own ("new room" marks every "new" and "room"). An entry holding symbols
+ * ("C++", ".NET", "$5", "5%") marks only that exact form, never the bare word.
+ */
+// words whose "'s" is "is"/"us"/"has", not a possessive: "let's" is not a form of "let"
+const CONTRACTED = new Set(
+  "let that it he she what there here who where how when why".split(" "),
+);
+
+export function emphasized(list: unknown): (word: string) => boolean {
+  // a non-list (an object passes the type check of withDefaults) marks nothing: never throw mid-render
+  const items: unknown[] = Array.isArray(list) ? list : [];
+  const words = items
+    .flatMap((e) =>
+      typeof e === "string" || (typeof e === "number" && Number.isFinite(e))
+        ? String(e).split(/\s+/) // a model may write [2024] for "2024"
+        : [],
+    )
+    .filter((w) => bare(w));
+  // a real symbol ("C++", "$5", "5%", ".NET"), not markdown or an ellipsis ("**now**", "Wait…", "...and")
+  const symbolic = (w: string) => /[+$%#&@]|^\.\p{L}/u.test(w);
+  const exact = new Set(words.filter(symbolic).map(literal));
+  const marked = new Set(words.filter((w) => !symbolic(w)).map(bare));
+  return (word) => {
+    if (exact.has(literal(word))) return true;
+    const b = bare(word);
+    // "Maya" marks "Maya's" (a possessive); "let" never marks the contraction "let's"
+    const stem = b.replace(/'s$/, "");
+    return (
+      (stem !== b && !CONTRACTED.has(stem) && marked.has(stem)) ||
+      marked.has(b) ||
+      b.split(/[-–—/…]+/).some((part) => marked.has(bare(part)))
+    );
+  };
 }
