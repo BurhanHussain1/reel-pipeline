@@ -69,7 +69,7 @@ is measured before anyone calls it good.
 | --- | --- |
 | A person approves first | Only the approve page approves, unless the person grants a time-limited delegation; then an agent's approval runs the same checks and is logged as the agent's (`approve_delegated`). A guardrail and audit trail for cooperative agents, not a sandbox: a process with your user's shell access can read the page's token. |
 | Facts come from the research | A spoken or on-screen number that isn't in the project's research blocks the edit. |
-| Every scene proves its line | The writer picks scenes from a catalog that says what each one can show and prove. |
+| Every scene proves its line | The writer picks scenes from a catalog that says what each one can show and prove. [See the scenes](.github/media/scenes/README.md). |
 | Quality is measured, not claimed | Every build ends with QA: voice/SFX/music stems and 24 measured checks, pass/warn/fail, saved in `qa/report.md`. |
 | Nothing is deleted | New renders and takes get a version or timestamp; earlier ones stay. |
 | Local and $0 | Code review rules flag any cloud model, paid API or remote inference call. |
@@ -458,6 +458,7 @@ Only record apps you own or have permission to show.
 scripts/studio.mjs                 the studio CLI (doctor, start, review, script, build, qa, ...)
 scripts/studio/                    research, draft (storyboard), copy edit, compose (on-screen text), preview, review page
 scripts/studio/scene-catalog.json  what each scene can show and prove (the writer picks from this)
+scripts/studio/gallery.mjs         npm run gallery: a picture of each scene, for .github/media/scenes/
 scripts/studio/config.mjs          shared studio defaults: writer model (STUDIO_MODEL overrides), review port
 studio_api/                        typed core: models, state machine + hash-chained audit log, policy,
                                    build jobs, tracing, HTTP API (app.py) and MCP server (mcp_server.py)

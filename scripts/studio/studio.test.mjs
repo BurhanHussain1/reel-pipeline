@@ -3567,6 +3567,28 @@ test("needsImages in the catalog matches the scene examples that generate an ima
   );
 });
 
+test("the scene gallery: small pictures, each one on the page, and a reason for every scene without one", async () => {
+  const { CATALOG, GALLERY, galleryPage, MAX_BYTES } =
+    await import("./gallery.mjs");
+  const page = fs.readFileSync(path.join(GALLERY, "README.md"), "utf8");
+  const pictures = fs.readdirSync(GALLERY).filter((f) => f.endsWith(".jpg"));
+  assert.ok(pictures.length > 0);
+  for (const f of pictures) {
+    assert.ok(fs.statSync(path.join(GALLERY, f)).size <= MAX_BYTES, f);
+    assert.ok(page.includes(`src="${f}"`), `${f} is not on the page`);
+  }
+  for (const [, f] of page.matchAll(/src="([^"]+)"/g))
+    assert.ok(pictures.includes(f), `the page shows ${f}, which is not there`);
+
+  const [first, second] = CATALOG;
+  const small = galleryPage([first, second], (id) => id === first.id, {});
+  assert.match(small, new RegExp(`src="${first.id}\\.jpg"`));
+  assert.match(
+    small,
+    new RegExp(`- \\*\\*${second.id}:.*\\(no sample content\\)`),
+  );
+});
+
 test("hardware profiles: each card and system gets the right profile and PyTorch build, without the hardware", async () => {
   const h = await import("./hardware.mjs");
   // Real output from the tested laptop (Ryzen built-in graphics + RTX 3070 Ti).
