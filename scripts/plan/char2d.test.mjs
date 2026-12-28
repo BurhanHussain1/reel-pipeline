@@ -1,7 +1,9 @@
 // The 2D character rig (src/plan/char2d/rig.ts): pose tweens, skeleton, param validation.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
+  blinking,
   EXPRESSIONS,
   POSES,
   TWEEN_SEC,
@@ -115,4 +117,31 @@ test("params: unknown values fall back, numbers clamp, keys are cleaned and sort
   ]);
   assert.deepEqual(charParams({}).poses, []);
   assert.equal(charParams({ poses: "walk" }).poses.length, 0);
+});
+
+test("blocks.json: the three character blocks, defaults that pass validation unchanged", () => {
+  const { blocks } = JSON.parse(readFileSync("src/plan/blocks.json", "utf8"));
+  for (const id of ["char.stickman", "char.doodle", "char.silhouette"]) {
+    const b = blocks.find((x) => x.id === id);
+    assert.ok(b, id);
+    const c = charParams(b.params);
+    for (const [k, v] of Object.entries(b.params))
+      assert.deepEqual(c[k], v, `${id}.${k}`);
+  }
+  // a missing param and a bad one fall back to the same value as blocks.json gives
+  const stick = blocks.find((x) => x.id === "char.stickman").params;
+  const empty = charParams({});
+  for (const [k, v] of Object.entries(stick))
+    assert.deepEqual(empty[k], v, `charParams({}).${k}`);
+  const sil = blocks.find((x) => x.id === "char.silhouette").params;
+  assert.ok(!("expression" in sil), "silhouettes have no face");
+});
+
+test("blink: never on frame 0 whatever the seed, 3 frames in every 110", () => {
+  for (let x = -0.5; x <= 1.5; x += 0.01)
+    assert.equal(blinking(0, Math.round(x * 997)), false, `x ${x}`);
+  for (const seed of [0, 7, -70, 1495]) {
+    const shut = [...Array(110).keys()].filter((f) => blinking(f, seed));
+    assert.equal(shut.length, 3, `seed ${seed}`);
+  }
 });
