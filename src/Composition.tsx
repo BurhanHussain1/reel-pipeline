@@ -47,6 +47,7 @@ import { EndCardScene } from "./scenes/EndCardScene";
 import { Object3DScene } from "./scenes/Object3DScene";
 import { ProductAssembleScene } from "./scenes/ProductAssembleScene";
 import { TileLineScene } from "./scenes/TileLineScene";
+import { BeforeAfterScene } from "./scenes/BeforeAfterScene";
 import { TypeSkyScene } from "./scenes/TypeSkyScene";
 import { FileMeterScene } from "./scenes/FileMeterScene";
 import { OrbAgentsScene } from "./scenes/OrbAgentsScene";
@@ -410,6 +411,14 @@ const SceneVisual: React.FC<{
     case "type-sky":
       return (
         <TypeSkyScene scene={scene} palette={palette} sfxEnabled={sfxEnabled} />
+      );
+    case "before-after":
+      return (
+        <BeforeAfterScene
+          scene={scene}
+          palette={palette}
+          sfxEnabled={sfxEnabled}
+        />
       );
     case "tile-line":
       return (

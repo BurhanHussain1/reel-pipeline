@@ -1615,6 +1615,34 @@ test("mobile apps: phone-screen must name a FOOTAGE id; the writer is told the l
   assert.equal(plain.scenes[0].tone, undefined);
 });
 
+test("the before-after scene takes two short lists, the second never longer than the first", async () => {
+  const { validate } = await import("./compose.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "before-after-"));
+  const file = path.join(dir, "video.json");
+  const errors = (change) => {
+    const sample = sceneExamples()["before-after"];
+    const scenes = [{ ...sample, say: "Two steps, not six.", ...change }];
+    fs.writeFileSync(file, JSON.stringify({ scenes }));
+    return validate(file).errors.length;
+  };
+  const steps = (n) => Array.from({ length: n }, (_, i) => `Step ${i + 1}`);
+  try {
+    assert.equal(errors({}), 0);
+    assert.equal(errors({ before: steps(12), after: steps(5) }), 0);
+    for (const bad of [
+      { before: steps(13) },
+      { before: ["Only one"], after: ["One"] },
+      { before: steps(2), after: steps(3) },
+      { after: ["An item far too long to fit its card"] },
+      { line: "One two three four five six seven eight" },
+      { afterLabel: "" },
+    ])
+      assert.equal(errors(bad), 1, JSON.stringify(bad));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("catalog: phone-screen is listed with an example", () => {
   const entry = CATALOG.scenes.find((s) => s.id === "phone-screen");
   assert.ok(entry && entry.family === "app" && entry.minSec > 0);

@@ -567,6 +567,20 @@ export type ObjectLineSceneData = SceneTimingFields & {
   previewNote?: boolean;
 };
 
+export type BeforeAfterSceneData = SceneTimingFields & {
+  type: "before-after";
+  /** The claim, shown when the two lists become one (max 7 words), e.g. "3 steps instead of 12". */
+  line: string;
+  emphasis?: string[];
+  /** 2-12 short items: what it took before. */
+  before: string[];
+  /** 1-5 short items: what it takes now, never more than before. */
+  after: string[];
+  beforeLabel?: string;
+  afterLabel?: string;
+  tone?: LightTone;
+};
+
 export type TileLineSceneData = SceneTimingFields & {
   type: "tile-line";
   /** One short line (max 8 words), typed word by word with the voice. */
@@ -805,6 +819,7 @@ export type ResolvedScene =
   | ChecklistSceneData
   | WordSwapSceneData
   | TileLineSceneData
+  | BeforeAfterSceneData
   | ClipSceneData
   | PhoneScreenSceneData
   | Object3DSceneData
