@@ -326,6 +326,7 @@ checked by `npm run validate`) and build it:
 
 ```bash
 npm run make -- my.json out/my.mp4                      # any OS (add --draft for a half-size render)
+npm run captions -- public/build/video.resolved.json --srt out/my.srt --vtt out/my.vtt  # caption files, after the build
 npm run dev                                             # Remotion Studio, live preview
 npx remotion still Reel out/stills/check.png --frame=60 # one frame for a quick check
 ```
@@ -473,6 +474,7 @@ scripts/device/                    android.mjs: film an app in the Android Emula
 skills/                            instructions for coding agents (brand-kit, motion-director)
 scripts/motion/                    vo.mjs: voice a film's lines and get word timings; blender.mjs: render a ray-traced 3D shot
 scripts/make.mjs                   voice -> assets -> music -> preflight -> render -> master, for one video.json
+scripts/captions.mjs               SRT and VTT caption files for the last build
 src/                               Remotion entry, composition, types and theme
 src/kit/                           every reusable building block: components/, motion/ (the motion-director kit:
                                    type, rebuilt UI, camera, transitions, sound), audio/ (mix), utils/
