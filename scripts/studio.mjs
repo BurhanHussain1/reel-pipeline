@@ -33,7 +33,8 @@ import fs from "node:fs";
 import { brandNameOf, composeScreens } from "./studio/compose.mjs";
 import { draft } from "./studio/draft.mjs";
 import { briefArgs, styleArg, write } from "./studio/write.mjs";
-import { make, makeStyle } from "./studio/make.mjs";
+import { make, makeSlug, makeStyle } from "./studio/make.mjs";
+import { briefFileArgs, joinBrief } from "./studio/brieffile.mjs";
 import { doctor } from "./studio/doctor.mjs";
 import { renderPreviews } from "./studio/preview.mjs";
 import {
@@ -67,6 +68,7 @@ const USAGE = `studio: make a launch video locally. Story first, visuals only af
   node scripts/studio.mjs doctor                         is this machine ready?
   node scripts/studio.mjs make "<prompt>" [--style doodle|stickman|silhouette] [--aspect 9:16|16:9|1:1]
                                [--seconds N] [--slug s] [--think] [--format story|explainer|…]
+                               [--brief-file my-brief.md]   a detailed brief (docs/templates/brief-2d.md) instead of a prompt
                                                          a 2D video in one command: writes the plan, opens the
                                                          approve page, waits for you, then builds the mp4
   node scripts/studio.mjs start --product <url> [--info "facts"] [--brand Name] [--idea "..."]
@@ -91,7 +93,7 @@ const USAGE = `studio: make a launch video locally. Story first, visuals only af
   node scripts/studio.mjs preview  <slug> [--scene N]    (re)render the stills
   node scripts/studio.mjs write    <slug> --brief "..." [--aspect] [--seconds N] [--seed s] [--model m] [--style doodle|silhouette|stickman|flat] [--no-think]   (write/REPORT.md: each step's input, thinking, answer)
         [--format explainer|story|launch|app-promo|reminder|how-made|how-to] [--language en|ur|ar] [--audience "..."]
-        [--must-say "a|b"] [--must-not-say "a|b"] [--cta "..."] [--sources "url|file|..."] [--beats "start|middle|end"]
+        [--must-say "a|b"] [--must-not-say "a|b"] [--cta "..."] [--sources "url|file|..."] [--beats "start|middle|end"] [--brief-file brief.md]
                                                          brief -> plan.json in small local-model steps (resumes)
   node scripts/studio.mjs script   <slug>                approved storyboard -> video.json
   node scripts/studio.mjs build    <slug> [--no-qa] [--quick]   voice, images, music, render, QA
@@ -125,7 +127,44 @@ function parseArgs(argv) {
   return out;
 }
 
-const args = parseArgs(process.argv.slice(2));
+const cliArgs = parseArgs(process.argv.slice(2));
+let args = cliArgs;
+let fromFile = { flags: {}, lists: {}, title: "" };
+
+/** --brief-file: a filled docs/templates/brief-2d.md as flags; a flag typed on the command line wins. */
+function loadBriefFile() {
+  const file = cliArgs["brief-file"];
+  if (file === undefined) return;
+  if (file === true)
+    throw new Error("--brief-file needs a path: --brief-file my-brief.md");
+  let text;
+  try {
+    text = fs.readFileSync(path.resolve(file), "utf8");
+  } catch (err) {
+    throw new Error(
+      `--brief-file: cannot read ${file} (${err.code || err.message})`,
+    );
+  }
+  fromFile = briefFileArgs(text);
+  if (fromFile.unknown.length)
+    console.warn(
+      `--brief-file: these sections or Style lines are not in docs/templates/brief-2d.md and were left out: ${fromFile.unknown.join(", ")}`,
+    );
+  args = { ...fromFile.flags, ...cliArgs };
+}
+
+/** Brief v2 from the flags, with the brief file's lists where no flag was typed (kept whole, "|" and all). */
+function v2Args() {
+  const v2 = briefArgs(args);
+  for (const [key, flag] of [
+    ["must_say", "must-say"],
+    ["must_not_say", "must-not-say"],
+    ["sources", "sources"],
+  ])
+    if (cliArgs[flag] === undefined && fromFile.lists[key]?.length)
+      v2[key] = fromFile.lists[key];
+  return v2;
+}
 const [cmd, slugArg] = args._;
 const need = (v, what) => {
   if (!v) {
@@ -465,6 +504,7 @@ function storyFormatArg(v) {
 }
 
 async function main() {
+  loadBriefFile();
   switch (cmd) {
     case "new":
     case "start": {
@@ -637,12 +677,16 @@ async function main() {
     case "write": {
       const slug = need(slugArg, "<slug>");
       await write(slug, {
-        brief: args.brief === true ? "" : args.brief || "",
+        // a typed --brief first, then the brief file's text (as make does)
+        brief: joinBrief(
+          cliArgs.brief === true ? "" : cliArgs.brief,
+          fromFile.flags.brief,
+        ),
         aspect: aspectArg(args.aspect), // "" when not given: the project's format
         seconds: secondsArg(args.seconds) || null,
         seed: args.seed === true ? "" : String(args.seed || ""),
         style: styleArg(args.style),
-        v2: briefArgs(args),
+        v2: v2Args(),
         model: args.model || process.env.STUDIO_MODEL || "", // "": writer.models.json per step
         think: !args["no-think"], // --no-think: faster, but write/REPORT.md has no reasoning to review
       });
@@ -650,7 +694,15 @@ async function main() {
     }
     case "make": {
       // all the words after make: an unquoted prompt is still the whole prompt
-      const prompt = need(args._.slice(1).join(" ").trim(), '"<prompt>"');
+      const typed = args._.slice(1).join(" ").trim();
+      if (!typed && cliArgs["brief-file"] && !fromFile.title)
+        throw new Error(
+          "the brief file has no Idea: fill in at least that section",
+        );
+      const prompt = need(
+        joinBrief(typed, fromFile.flags.brief), // the typed prompt first, then the file's text
+        '"<prompt>" or --brief-file',
+      );
       let slug = "";
       if (args.slug && args.slug !== true) {
         slug = slugify(args.slug);
@@ -658,13 +710,13 @@ async function main() {
           throw new Error(
             `project "${slug}" already exists: pick another --slug, or continue it with write / review / build ${slug}`,
           );
-      }
+      } else if (!typed && fromFile.title) slug = makeSlug(fromFile.title); // named after the Idea line
       const think = Boolean(args.think); // off by default: thinking takes minutes a step on an 8 GB GPU
       const writeOpts = {
         aspect: aspectArg(args.aspect) || "9:16",
         seconds: secondsArg(args.seconds) || null,
         style: makeStyle(args.style),
-        v2: briefArgs(args),
+        v2: v2Args(),
         model: args.model || process.env.STUDIO_MODEL || "",
         think,
       };
