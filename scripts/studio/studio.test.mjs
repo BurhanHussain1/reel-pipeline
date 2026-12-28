@@ -2717,6 +2717,20 @@ test("a written-out number needs a source, the same as digits", () => {
   ]);
   assert.deepEqual(missing("Open twenty-four seven.", "24/7 support"), []);
 
+  // Prices are spoken in parts, with or without "cents".
+  const price = "Pro costs $19.99 a month, Lite $4.99, Team $149.99.";
+  assert.deepEqual(missing("Just nineteen ninety-nine a month.", price), []);
+  assert.deepEqual(missing("Only four ninety-nine.", price), []);
+  assert.deepEqual(missing("One forty-nine ninety-nine a year.", price), []);
+  assert.deepEqual(
+    missing("Nineteen dollars and ninety-nine cents.", price),
+    [],
+  );
+  assert.deepEqual(missing("Just twenty-nine ninety-nine.", price), [
+    "twenty-nine ninety-nine",
+  ]);
+  assert.deepEqual(missing("Only fifty cents.", price), ["fifty"]);
+
   // Halves and decimals of a large number.
   assert.deepEqual(missing("Half a million users.", "500,000 users"), []);
   assert.deepEqual(missing("A half million users.", "500k users"), []);
