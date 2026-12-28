@@ -41,6 +41,15 @@ def voice_script(plan: Plan) -> dict[str, Any]:
     return {"scenes": [{"say": s.say, "pauseAfterSec": 0} for s in plan.shots if s.say.strip()]}
 
 
+STOCK_VOICE = ["--tts", "kokoro", "--speaker", "af_kore"]
+
+
+def with_stock_voice(voice_args: list[str]) -> list[str]:
+    """voice.py's args with a stock voice unless they choose one: "auto" would clone voices/my_voice."""
+    chosen = any(a in ("--tts", "--speaker") or a.startswith(("--tts=", "--speaker=")) for a in voice_args)
+    return voice_args if chosen else [*STOCK_VOICE, *voice_args]
+
+
 def apply_voice(plan: Plan, resolved: dict[str, Any]) -> Plan:
     """The plan with each spoken shot's durSec = its voice + a pause, its audio and its words.
 
@@ -131,7 +140,7 @@ def _run_voice(plan: Plan, voice_args: list[str], stamp: str) -> dict[str, Any]:
             "--resolved-out",
             str(out),
         ]
-        subprocess.run([*cmd, *voice_args], check=True)
+        subprocess.run([*cmd, *with_stock_voice(voice_args)], check=True)
         resolved: dict[str, Any] = json.loads(out.read_text("utf8"))
         keep.mkdir(parents=True)
         for i, scene in enumerate(resolved.get("scenes", []), 1):
