@@ -105,6 +105,8 @@ export async function embed(model, texts) {
   return (await res.json()).embeddings;
 }
 
+const THINK_BUDGET = 6000; // tokens of reasoning allowed on top of the answer's budget
+
 export async function generate(model, system, prompt, options = {}) {
   await waitForCoolGpu();
   const t0 = Date.now();
@@ -120,6 +122,14 @@ export async function generate(model, system, prompt, options = {}) {
       }
     }
     span(llmSpan(model, final, Date.now() - t0, code));
+    if (options.record)
+      // the caller keeps what the model thought and what the call cost (the writer's trace)
+      Object.assign(options.record, {
+        thinking: final.thinking || "",
+        tokensIn: final.prompt_eval_count || 0,
+        tokensOut: final.eval_count || 0,
+        ms: Date.now() - t0,
+      });
     return out;
   } catch (err) {
     span(
@@ -139,6 +149,7 @@ async function stream(
     numCtx = 24576,
     json = true,
     timeoutMin = 30,
+    think = false, // true: the model reasons first; its thinking comes back in final.thinking
   },
   final,
 ) {
@@ -152,10 +163,15 @@ async function stream(
         system,
         prompt,
         stream: true,
-        think: false,
+        think,
         // json: true for any JSON, or a JSON schema object the answer must fit (Ollama's structured output)
         ...(json ? { format: json === true ? "json" : json } : {}),
-        options: { temperature, num_predict: numPredict, num_ctx: numCtx },
+        // thinking tokens count against num_predict: give them their own budget so the answer isn't cut off
+        options: {
+          temperature,
+          num_predict: think ? numPredict + THINK_BUDGET : numPredict,
+          num_ctx: numCtx,
+        },
       }),
       signal: AbortSignal.timeout(timeoutMin * 60_000),
     });
@@ -170,6 +186,7 @@ async function stream(
   const decoder = new TextDecoder();
   let buf = "";
   let out = "";
+  let thinking = "";
   for await (const chunk of res.body) {
     buf += decoder.decode(chunk, { stream: true });
     let nl;
@@ -181,12 +198,15 @@ async function stream(
       if (msg.error) throw new Error(`Ollama: ${msg.error}`);
       if (msg.done) Object.assign(final, msg);
       out += msg.response || "";
+      thinking += msg.thinking || "";
     }
   }
   if (buf.trim()) {
     const msg = JSON.parse(buf);
     if (msg.done) Object.assign(final, msg);
     out += msg.response || "";
+    thinking += msg.thinking || "";
   }
+  final.thinking = thinking;
   return out.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }

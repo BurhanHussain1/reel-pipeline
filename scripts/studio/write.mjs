@@ -80,6 +80,113 @@ export function styleHasSequences(style, dir = path.join(ROOT, "sequences")) {
   return fits.has("hook") && fits.has("close");
 }
 
+/** One file per model call in <write>/trace/: what the step was given, the model's thinking and its answer. */
+function traceCall(dir, req, { model, think, record, answer, error = null }) {
+  const traceDir = path.join(dir, "trace");
+  fs.mkdirSync(traceDir, { recursive: true });
+  const n =
+    fs.readdirSync(traceDir).filter((f) => f.endsWith(".json")).length + 1;
+  const name = `${String(n).padStart(2, "0")}-${req.step}-try${req.attempt}.json`;
+  writeJSON(path.join(traceDir, name), {
+    n,
+    step: req.step,
+    attempt: req.attempt,
+    retryBecause: req.error_before ?? null, // why the step's previous answer was rejected
+    model,
+    think,
+    given: { system: req.system, prompt: req.prompt, schema: req.schema },
+    thinking: record.thinking ?? "",
+    answer,
+    error, // the model call failed: no answer
+    ms: record.ms ?? null,
+    tokensIn: record.tokensIn ?? null,
+    tokensOut: record.tokensOut ?? null,
+    at: new Date().toISOString(),
+  });
+}
+
+const readTrace = (dir) => {
+  const traceDir = path.join(dir, "trace");
+  if (!fs.existsSync(traceDir)) return [];
+  return fs
+    .readdirSync(traceDir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => readJSON(path.join(traceDir, f)))
+    .sort((a, b) => a.n - b.n); // by call number: file names sort wrong from the 100th call
+};
+
+/** A readable account of one writing run, for review: the brief, how the work was split, and per model call what
+ * it was given, how it reasoned, what it answered and whether the checks kept it. */
+export function writerReport(brief, trace, done) {
+  const steps = [...new Set(trace.map((t) => t.step))];
+  // a try is rejected when the same step was asked again, or when it is the last call of a run that stopped
+  const kept = (t, i) =>
+    t.error
+      ? "failed"
+      : trace.slice(i + 1).some((u) => u.step === t.step) ||
+          (done?.byChecks && i === trace.length - 1)
+        ? "rejected"
+        : "kept";
+  const block = (s) => {
+    const text = String(s ?? "").trim();
+    // a fence longer than any run of backticks inside, so text holding ``` can't close it early
+    const longest = Math.max(
+      0,
+      ...(text.match(/`+/g) || []).map((m) => m.length),
+    );
+    const fence = "`".repeat(Math.max(3, longest + 1));
+    return `${fence}\n${text}\n${fence}`;
+  };
+  const lines = [
+    "# Writer report",
+    "",
+    `Brief: ${brief?.brief ?? ""}`,
+    `Style: ${brief?.style ?? ""} · aspect: ${brief?.aspect ?? ""} · seconds: ${brief?.seconds ?? "auto"} · model: ${brief?.model ?? ""}`,
+    "",
+    `How the task was split: ${steps.join(" → ")} (${trace.length} model calls).`,
+    "",
+  ];
+  trace.forEach((t, i) => {
+    lines.push(
+      `## ${t.n}. ${t.step}, try ${t.attempt}: ${kept(t, i)}`,
+      "",
+      `${t.model} · thinking ${t.think ? "on" : "off"} · ${t.ms ? (t.ms / 1000).toFixed(1) + " s" : "?"} · ${t.tokensOut ?? "?"} tokens out`,
+      "",
+    );
+    if (t.error) lines.push(`The model call failed: ${t.error}`, "");
+    if (t.retryBecause)
+      lines.push(
+        `Retried because the last answer failed: ${t.retryBecause}`,
+        "",
+      );
+    lines.push(
+      "### Given",
+      "",
+      block(`${t.given?.system ?? ""}\n\n${t.given?.prompt ?? ""}`),
+      "",
+      "### Thinking",
+      "",
+      block(t.thinking || "(none recorded)"),
+      "",
+      "### Answer",
+      "",
+      block(t.answer),
+      "",
+    );
+  });
+  lines.push(
+    "## Result",
+    "",
+    done?.stopped ? `Stopped: ${done.stopped}` : `Plan: ${done?.plan ?? ""}`,
+    "",
+    ...(done?.problems?.length
+      ? ["Still open:", ...done.problems.map((p) => `- ${p}`)]
+      : ["No open problems."]),
+    "",
+  );
+  return lines.join("\n");
+}
+
 export async function write(
   slug,
   {
@@ -90,6 +197,7 @@ export async function write(
     style = "product", // the look: only sequences drawn in it are offered (doodle, silhouette, stickman, flat)
     model,
     timeoutMin = 10,
+    think = true, // the model reasons before each answer; the trace keeps its reasoning for review
     ask = generate,
     gpu = {}, // modelPicker's health, freeVram and unload (tests)
     next = nextStep,
@@ -141,17 +249,43 @@ export async function write(
     });
   const t0 = Date.now();
   const pick = modelPicker({ override: model, log, ...gpu }); // "" model: writer.models.json per step
+  let result = null;
   try {
-    return await steps(dir, { pick, ask, next, timeoutMin, sleep, log, t0 });
+    result = await steps(dir, {
+      pick,
+      ask,
+      next,
+      timeoutMin,
+      think,
+      sleep,
+      log,
+      t0,
+    });
+    return result;
+  } catch (err) {
+    // byChecks: the writer's checks refused the last answer; otherwise a model call or the tool failed
+    result = { stopped: err.message, byChecks: !!err.byChecks, problems: [] };
+    throw err;
   } finally {
+    // also when a step fails: the stopped run is the one most worth reading
+    if (fs.existsSync(path.join(dir, "trace")))
+      fs.writeFileSync(
+        path.join(dir, "REPORT.md"),
+        writerReport(readJSON(briefFile), readTrace(dir), result),
+      );
     await pick.done();
   }
 }
 
-async function steps(dir, { pick, ask, next, timeoutMin, sleep, log, t0 }) {
+async function steps(
+  dir,
+  { pick, ask, next, timeoutMin, think, sleep, log, t0 },
+) {
+  const noThinking = new Set(); // models that said they can't think
   for (let i = 0; i < STEPS_MAX; i++) {
     const req = next(dir);
-    if (req.error) throw new Error(req.error);
+    if (req.error)
+      throw Object.assign(new Error(req.error), { byChecks: true });
     if (req.done) {
       log(`[write] ${req.plan} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
       for (const p of req.problems) log(`[write]   still open: ${p}`);
@@ -159,15 +293,42 @@ async function steps(dir, { pick, ask, next, timeoutMin, sleep, log, t0 }) {
     }
     const t = Date.now();
     const { model, numCtx } = await pick(req.step);
-    const out = await withRetries(
-      () =>
-        ask(model, req.system, req.prompt, {
-          json: req.schema,
-          timeoutMin,
-          numCtx,
-        }),
-      { sleep, log },
-    );
+    const record = {};
+    const call = (thinking) =>
+      withRetries(
+        () =>
+          ask(model, req.system, req.prompt, {
+            json: req.schema,
+            timeoutMin,
+            numCtx,
+            think: thinking,
+            record,
+          }),
+        { sleep, log },
+      );
+    let thinking = think && !noThinking.has(model);
+    let out;
+    try {
+      out = await call(thinking);
+    } catch (err) {
+      if (!thinking || !/does not support thinking/i.test(err.message)) {
+        traceCall(dir, req, {
+          model,
+          think: thinking,
+          record,
+          answer: null,
+          error: err.message,
+        });
+        throw err;
+      }
+      noThinking.add(model);
+      thinking = false;
+      log(
+        `[write] ${model} has no thinking: thinking off for it this run (pass --no-think to skip this try)`,
+      );
+      out = await call(false);
+    }
+    traceCall(dir, req, { model, think: thinking, record, answer: out });
     const file = path.join(dir, req.file);
     fs.writeFileSync(`${file}.tmp`, out); // then renamed: a crash mid-write leaves no cut-off answer
     fs.renameSync(`${file}.tmp`, file);
