@@ -1609,6 +1609,27 @@ test("library: every file listed and complete; objects match by what they are, n
   assert.equal(findObject("an alarm clock"), null);
 });
 
+test("library add: a refused object leaves no file behind", async () => {
+  const { addItem, checkLibrary, LIBRARY } = await import("./library.mjs");
+  const id = `test-${process.pid}`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "library-"));
+  const file = path.join(dir, `${id}.png`);
+  const copy = path.join(LIBRARY, "objects", `${id}.png`);
+  fs.writeFileSync(file, "png");
+  try {
+    assert.throws(
+      () =>
+        addItem({ file, kind: "objects", about: "A bell.", license: "MIT" }),
+      /--names is required/,
+    );
+    assert.equal(fs.existsSync(copy), false);
+    assert.deepEqual(checkLibrary(), []);
+  } finally {
+    fs.rmSync(copy, { force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("polish reuses a library object instead of generating it (and can be told not to)", async () => {
   const { polish } = await import("./compose.mjs");
   const scene = () => ({
