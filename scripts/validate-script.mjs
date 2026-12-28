@@ -76,6 +76,7 @@ const SCENE_TYPES = new Set([
   "object-line",
   "end-card",
   "tile-line",
+  "before-after",
   "type-sky",
   "file-meter",
   "orb-agents",
@@ -675,6 +676,51 @@ function validateScriptFile(filePath) {
             `${label} (type-sky) uses {chip} but has no 'chip' text.`,
           );
         break;
+      case "before-after": {
+        if (
+          scene.tone !== undefined &&
+          !["mist", "sky", "paper", "brand"].includes(scene.tone)
+        )
+          errors.push(
+            `${label} (before-after) 'tone' must be mist, sky, paper or brand.`,
+          );
+        if (
+          typeof scene.line !== "string" ||
+          !scene.line.trim() ||
+          scene.line.trim().split(/\s+/).length > 7
+        )
+          errors.push(
+            `${label} (before-after) requires 'line': at most 7 words.`,
+          );
+        for (const [key, min, max] of [
+          ["before", 2, 12],
+          ["after", 1, 5],
+        ])
+          if (
+            !isStringArray(scene[key]) ||
+            scene[key].length < min ||
+            scene[key].length > max ||
+            scene[key].some((x) => x.length > 24)
+          )
+            errors.push(
+              `${label} (before-after) '${key}' must be ${min} to ${max} short items (max 24 characters).`,
+            );
+        if (scene.after?.length > scene.before?.length)
+          errors.push(
+            `${label} (before-after) 'after' must not have more items than 'before'.`,
+          );
+        for (const key of ["beforeLabel", "afterLabel"])
+          if (
+            scene[key] !== undefined &&
+            (typeof scene[key] !== "string" ||
+              !scene[key].trim() ||
+              scene[key].length > 20)
+          )
+            errors.push(
+              `${label} (before-after) '${key}' must be at most 20 characters.`,
+            );
+        break;
+      }
       case "tile-line":
         if (
           scene.tone !== undefined &&

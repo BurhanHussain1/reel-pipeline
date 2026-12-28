@@ -1316,6 +1316,7 @@ export function polish(
       [
         "object-line",
         "tile-line",
+        "before-after",
         "orb-agents",
         "checklist",
         "shortcut",
