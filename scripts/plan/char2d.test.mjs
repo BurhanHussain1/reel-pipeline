@@ -346,7 +346,7 @@ test("bubble text: long text shrinks to fit, short text keeps its size", async (
   );
 });
 
-test("bg.sky glow: preset by default, none on a day sky, off words turn it off, a bad colour falls back", async () => {
+test("bg.sky glow: preset by default, none on a day sky, off words turn it off", async () => {
   const { SKIES, skyGlow } = await import("../../src/plan/char2d/sky.ts");
   const { blocks } = JSON.parse(readFileSync("src/plan/blocks.json", "utf8"));
   const p = blocks.find((b) => b.id === "bg.sky").params;
@@ -357,12 +357,7 @@ test("bg.sky glow: preset by default, none on a day sky, off words turn it off, 
   assert.equal(skyGlow("", SKIES.day[4]), "none");
   for (const off of ["none", "OFF", "false", "no", "0"])
     assert.equal(skyGlow(off, "#6470B8"), "none", off);
-  assert.equal(skyGlow("#FFAA00", "#6470B8"), "#ffaa00");
-  assert.equal(
-    skyGlow("warm", "#6470B8"),
-    "#6470B8",
-    "unknown word: the preset",
-  );
+  assert.equal(skyGlow(" #FFAA00 ", "#6470B8"), "#FFAA00");
 });
 
 test("think per look: the front hand lands on the chin, elbow low, the folded arm comes in to the body", async () => {
@@ -387,4 +382,35 @@ test("think per look: the front hand lands on the chin, elbow low, the folded ar
   // a hanging, pointing or waving arm keeps its full offset
   for (const fold of [4, -4, 55 + 28, -72])
     assert.equal(armOffset(11, fold), 11);
+});
+
+test("bg.sky glow: false, 0 and null turn it off; any other colour is used as written", async () => {
+  const { skyGlow } = await import("../../src/plan/char2d/sky.ts");
+  for (const off of [false, 0, null])
+    assert.equal(skyGlow(off, "#6470B8"), "none", String(off));
+  for (const c of [
+    "orange",
+    "rgb(255, 170, 0)",
+    "hsl(30 90% 60%)",
+    "#FFAA0080",
+  ])
+    assert.equal(skyGlow(c, "#6470B8"), c, c);
+  assert.equal(skyGlow(undefined, "#6470B8"), "#6470B8", "unset: the preset");
+  assert.equal(skyGlow("  ", "#6470B8"), "#6470B8", "blank: the preset");
+  // a colour check (CSS.supports in the layer) sends an unknown word to the preset, not a black halo
+  assert.equal(
+    skyGlow("warm", "#6470B8", (c) => c !== "warm"),
+    "#6470B8",
+  );
+  // the block hands the raw value over, before the defaults would turn false into ""
+  const { skyParams } = await import("../../src/plan/char2d/sky.ts");
+  const defaulted = { preset: "night", glow: "" };
+  for (const off of [false, 0, null])
+    assert.equal(
+      skyGlow(skyParams(defaulted, { glow: off }).glow, "#6470B8"),
+      "none",
+    );
+  assert.equal(skyParams(defaulted, {}).glow, "", "unset: the default");
+  const src = readFileSync("src/plan/blocks.tsx", "utf8");
+  assert.match(src, /skyParams\(paramsOf\("bg\.sky", params\), params\)/);
 });
