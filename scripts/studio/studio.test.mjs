@@ -2958,6 +2958,27 @@ test("doctor accepts the Node versions package.json asks for", () => {
     assert.equal(nodeSupported(v), false, v);
 });
 
+test("the script checker takes exactly the voices pipeline/voice.py has", async () => {
+  const { validate } = await import("./compose.mjs");
+  const voices = fs
+    .readFileSync(path.join(ROOT, "pipeline", "voice.py"), "utf8")
+    .match(/^TTS_BACKENDS = \((.*)\)/m)[1]
+    .match(/[a-z0-9]+/g);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "voices-"));
+  const errors = (tts) => {
+    const file = path.join(dir, "video.json");
+    const scenes = [{ type: "end-card", name: "Acme", say: "Try Acme." }];
+    fs.writeFileSync(file, JSON.stringify({ tts, scenes }));
+    return validate(file).errors;
+  };
+  try {
+    for (const tts of voices) assert.deepEqual(errors(tts), [], tts);
+    assert.deepEqual(errors("orpheus"), ["Invalid tts backend 'orpheus'."]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 import { previewScene } from "./preview.mjs";
 
 test("only a preview still carries the note about the object to come", () => {
