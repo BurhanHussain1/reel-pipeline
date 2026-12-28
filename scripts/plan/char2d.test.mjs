@@ -192,7 +192,9 @@ test("crowd: every figure once, back rows first and smaller, rows centred", () =
 
 test("blocks.json: the scene blocks are listed with defaults", () => {
   const { blocks } = JSON.parse(readFileSync("src/plan/blocks.json", "utf8"));
-  for (const id of "prop.icon bg.sky bg.paper fx.doodle char.crowd".split(" "))
+  for (const id of "prop.icon bg.sky bg.paper fx.doodle fx.bubble char.crowd".split(
+    " ",
+  ))
     assert.ok(blocks.find((b) => b.id === id)?.params, id);
 });
 
@@ -295,4 +297,51 @@ test("think: the hand reaches the chin with the elbow low, not out to the side",
   const d = Math.hypot(s.handF.x - chin.x, s.handF.y - chin.y);
   assert.ok(d < 30, `hand ${d} from the chin`);
   assert.ok(s.elbowF.y > s.shoulder.y + 15, "elbow well below the shoulder");
+});
+
+test("bubble tail: none when the tip is inside; otherwise the patch covers the box outline across the opening", async () => {
+  const { bubbleTail } = await import("../../src/plan/char2d/bubble.ts");
+  assert.equal(bubbleTail(600, 200, 0, 0, 6), null);
+  assert.equal(bubbleTail(600, 200, 10, 20, 6), null); // inside the box
+  assert.equal(bubbleTail(0, 200, 0, 300, 6), null);
+  for (const [tx, ty] of [
+    [0, 300],
+    [200, 260],
+    [-420, 60],
+  ]) {
+    const t = bubbleTail(600, 200, tx, ty, 6);
+    assert.ok(t, `${tx},${ty}`);
+    const all = [...t.root, t.tip, ...t.patch].flat();
+    assert.ok(all.every(Number.isFinite), "no NaN or Infinity in the path");
+    // where the patch crosses the box border it is nearly as wide as the tail there
+    const [a, b, c, d] = t.patch;
+    const near = Math.hypot(a[0] - d[0], a[1] - d[1]);
+    const far = Math.hypot(b[0] - c[0], b[1] - c[1]);
+    const root = Math.hypot(
+      t.root[0][0] - t.root[1][0],
+      t.root[0][1] - t.root[1][1],
+    );
+    assert.ok(near > root - 10 && far > 10, `${tx},${ty}: ${near} ${far}`);
+    const outer = Math.hypot(...b.map((v, i) => (v + c[i]) / 2));
+    const len = Math.hypot(tx, ty);
+    const border = Math.min(300 / Math.abs(tx / len), 100 / Math.abs(ty / len));
+    assert.ok(
+      outer >= Math.min(border, len - 6) - 1e-6,
+      `${tx},${ty} patch reaches the border`,
+    );
+  }
+});
+
+test("bubble text: long text shrinks to fit, short text keeps its size", async () => {
+  const { fitFont } = await import("../../src/plan/char2d/bubble.ts");
+  assert.equal(fitFont("Hi", 54, 600, 200), 54);
+  assert.equal(fitFont("", 54, 600, 200), 54);
+  const long =
+    "This is a much longer sentence than the bubble was ever drawn to hold.";
+  const f = fitFont(long, 54, 600, 200);
+  assert.ok(f < 54 && f > 10, `${f}`);
+  assert.ok(
+    fitFont("Supercalifragilistic", 80, 300, 300) * 0.55 * 20 <=
+      0.8 * 300 + 1e-9,
+  );
 });
