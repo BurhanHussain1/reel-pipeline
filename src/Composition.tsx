@@ -10,13 +10,16 @@ import {
   useCurrentFrame,
 } from "remotion";
 import {
-  applyVoiceLead,
   MixProvider,
   SfxDelay,
   sfxDuckFactor,
   UNDER_VOICE_SFX_TRIM,
-  voiceLeadFrames,
 } from "./kit/audio/mix";
+import {
+  applyVoiceLead,
+  secondsToFrames,
+  voiceLeadFrames,
+} from "./kit/audio/timeline";
 import { BrandProvider, uiAccentVars } from "./brand";
 import { BrandingHeader } from "./kit/components/BrandingHeader";
 import { CameraRig } from "./kit/components/CameraRig";
@@ -141,11 +144,6 @@ function computeDuckedMusicVolume(
     vol *= Math.max(0, (totalFrames - frame) / 10);
   }
   return Math.max(0, Math.min(1, vol));
-}
-
-function secondsToFrames(seconds: number): number {
-  const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? seconds : 3;
-  return Math.max(1, Math.round(safeSeconds * REEL_FPS));
 }
 
 export const calculateReelMetadata: CalculateMetadataFunction<

@@ -4212,3 +4212,63 @@ test("product-assemble clips render once through Blender, reuse the cache and ex
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+import { captionCues, toSrt, toVtt } from "../captions.mjs";
+
+/** Word timings as voice.py writes them: 0.3 s a word, and a 0.5 s silence after "|". */
+const timedScene = (line) => {
+  let t = 0;
+  const wordTimings = [];
+  for (const word of line.split(" ")) {
+    if (word === "|") t += 0.5;
+    else wordTimings.push({ word, start: t, end: (t += 0.3) });
+  }
+  const say = line.replaceAll(" |", "");
+  return { type: "hook", say, audio: "a.wav", seconds: 4, wordTimings };
+};
+
+test("captions follow the video: a new one at each scene and pause, late where the voice waits for a transition", () => {
+  const script = {
+    voiceLeadSec: 0.25, // the second scene has a transition, so its voice starts 0.25 s after the cut
+    scenes: [
+      timedScene("Meet Acme. | It sorts your files."),
+      timedScene("Try <it> now."),
+    ],
+  };
+  const cues = captionCues(script);
+  assert.equal(
+    toSrt(cues),
+    `1
+00:00:00,000 --> 00:00:01,000
+Meet Acme.
+
+2
+00:00:01,100 --> 00:00:02,300
+It sorts your files.
+
+3
+00:00:04,250 --> 00:00:05,250
+Try <it> now.
+`,
+  );
+  assert.match(toVtt(cues), /^WEBVTT\n\n00:00:00\.000 --> 00:00:01\.000\n/);
+  assert.match(toVtt(cues), /\nTry &lt;it> now\.\n$/);
+});
+
+test("a long line becomes captions of at most two lines of 42 characters, with every word once", () => {
+  const say =
+    "Your disk is full again, and you have no idea which of the forty folders in there is the one that ate all of it " +
+    "this week. https://acme.example/a-link-that-is-longer-than-one-line-of-a-caption";
+  const cues = captionCues({ scenes: [{ ...timedScene(say), seconds: 20 }] });
+  assert.equal(cues.flatMap((c) => c.lines).join(" "), say);
+  for (const [i, { start, end, lines }] of cues.entries()) {
+    assert.ok(lines.length <= 2, lines.join(" / "));
+    for (const l of lines) assert.ok(l.length <= 42 || !l.includes(" "), l);
+    assert.ok(start < end && end <= (cues[i + 1]?.start ?? 20), `${i}`);
+  }
+});
+
+test("a video built without word timings says so", () => {
+  const scenes = [timedScene("Meet Acme."), { say: "Hi.", seconds: 2 }];
+  assert.throws(() => captionCues({ scenes }), /scene 2 has no word timings/);
+});
