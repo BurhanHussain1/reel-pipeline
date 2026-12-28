@@ -213,6 +213,48 @@ test("pickPages prefers docs/about/faq and skips legal and login pages", () => {
   ]);
 });
 
+test("pickPages judges a page by its path, not by the site's name", () => {
+  const pages = (home, ...paths) =>
+    pickPages(
+      paths.map((p) => ({ url: `${home}${p}`, text: "" })),
+      home,
+      9,
+    ).map((l) => l.url.slice(home.length));
+  // "press", "legal" and "jobs" inside a name skipped every page of these sites
+  for (const home of [
+    "https://www.acmepress.io",
+    "https://acmejobs.com",
+    "https://legalacme.com",
+  ])
+    assert.deepEqual(pages(home, "/features", "/pricing", "/press"), [
+      "/features",
+      "/pricing",
+    ]);
+  // "product" in a name made every page of the site look like a product page
+  assert.deepEqual(
+    pages("https://productacme.com", "/team", "/pricing", "/features"),
+    ["/features", "/pricing"],
+  );
+  const home = "https://acme.com";
+  assert.deepEqual(
+    pages(home, "/features/designing-forms", "/product/compression").sort(),
+    ["/features/designing-forms", "/product/compression"],
+  );
+  assert.deepEqual(
+    pages(
+      home,
+      "/privacy-policy/features",
+      "/legal/terms-of-service/features",
+      "/sign-up/features",
+      "/login.php/features",
+      "/features/logo.svg",
+    ),
+    [],
+  );
+  const status = { url: "https://status.acme.com/features", text: "" };
+  assert.deepEqual(pickPages([status], home), []);
+});
+
 test("extractPage keeps same-site links (incl. subdomains), drops others and fragments", () => {
   const html = `<html><head><title>T</title></head><body><h1>Hi</h1>
     <a href="/about#team">About</a><a href="https://docs.x.com/a">Docs</a><a href="https://other.com/">Other</a></body></html>`;
