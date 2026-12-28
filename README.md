@@ -95,7 +95,7 @@ Four looks ship today:
 
 | Look | Feel | Scenes |
 | --- | --- | --- |
-| `metaphor` | light, calm, premium launch film: one clay-glass 3D object per idea | `type-sky`, `end-card`, `object-line`, `tile-line`, `orb-agents`, `checklist`, `word-swap`, `branch-graph`, `file-meter` |
+| `metaphor` | light, calm, premium launch film: one clay-glass 3D object per idea | `type-sky`, `end-card`, `object-line`, `tile-line`, `orb-agents`, `checklist`, `shortcut`, `word-swap`, `branch-graph`, `file-meter` |
 | `cloud-os` | desktop-OS product demo: sky, windows, mascot | `sky-opener`, `spatial-desktop`, `finder-info`, `notes-highlight`, `customizer-split`, `sky-rail`, `interactive-grid`, `mascot-orb`, `dot-orbit`, `logo-draw` |
 | `game` | 9:16 gameplay reel from the product's own recordings (`--footage`): stakes, the shot, the result | `phone-screen`, `end-card` |
 | reel (9:16) | fast vertical developer reels, 1080x1920 | `hook`, `beats`, `split`, `stat`, `terminal`, `diff`, `repo`, `flow`, `timeline`, `chat`, `card-shine`, `audio-card`, `clip`, `cta` |

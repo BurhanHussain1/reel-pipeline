@@ -582,6 +582,42 @@ test("the storyboard is compared with the reference's style", () => {
 
 import { cleanText } from "./compose.mjs";
 
+test("a shortcut on screen must be one the research names", () => {
+  const problem = (keys, research) =>
+    factProblems({ line: "Open it", keys }, {}, research)[0] ?? "";
+  for (const docs of [
+    "Press Ctrl + K to search.",
+    "Press Ctrl/Cmd+K to search.",
+    "Press Control-K to search.",
+  ])
+    assert.equal(problem(["Ctrl", "K"], docs), "", docs);
+  assert.equal(problem(["Cmd", "Shift", "P"], "The palette: ⌘⇧P"), "");
+  for (const docs of [
+    "Search opens from the menu.",
+    "Press Ctrl + Kill to stop.", // K is a whole key, not a letter of a word
+    "Press K, or Ctrl + J.",
+  ])
+    assert.match(problem(["Ctrl", "K"], docs), /^the shortcut Ctrl \+ K is/);
+});
+
+test("the shortcut scene takes one to four short key names", async () => {
+  const { validate } = await import("./compose.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shortcut-"));
+  const file = path.join(dir, "video.json");
+  const errors = (keys) => {
+    const scenes = [{ ...sceneExamples().shortcut, keys, say: "Press it." }];
+    fs.writeFileSync(file, JSON.stringify({ scenes }));
+    return validate(file).errors.length;
+  };
+  try {
+    assert.equal(errors(["Ctrl", "Shift", "Alt", "Backspace"]), 0);
+    for (const bad of [[], ["A", "B", "C", "D", "E"], ["Ctrl + Shift"], "K"])
+      assert.equal(errors(bad), 1, JSON.stringify(bad));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("names from the example videos or their author are flagged unless the research has them", () => {
   // examples/cloud-os-demo.json: brand "Acme Cloud", aliases "Acme Studio" (its studio) and "Jordan" (its user).
   const scene = {

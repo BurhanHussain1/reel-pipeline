@@ -276,6 +276,20 @@
       ]
     },
     {
+      "id": "shortcut",
+      "family": "metaphor",
+      "minSec": 2.4,
+      "shows": "One to four big keycaps that press down in order and are held together (e.g. Ctrl, K), with a typed line beside them.",
+      "proves": "The product opens or does something with one keyboard shortcut. Use it only when the sources name that exact shortcut.",
+      "cannotShow": "What happens after the keys are pressed, mouse or touch actions, typed text, phone keyboards, or a shortcut the sources don't give.",
+      "slots": [
+        "line (max 7 words)",
+        "keys (1-4 key names in order, one per item, max 10 characters)",
+        "emphasis",
+        "tone"
+      ]
+    },
+    {
       "id": "word-swap",
       "family": "metaphor",
       "minSec": 2.4,

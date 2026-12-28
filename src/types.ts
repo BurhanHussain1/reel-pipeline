@@ -597,6 +597,16 @@ export type ChecklistSceneData = SceneTimingFields & {
   tone?: LightTone;
 };
 
+export type ShortcutSceneData = SceneTimingFields & {
+  type: "shortcut";
+  /** Typed beside the keys (max 7 words). */
+  line: string;
+  emphasis?: string[];
+  /** 1-4 keys in the order they are pressed, e.g. ["Ctrl", "K"]. */
+  keys: string[];
+  tone?: LightTone;
+};
+
 export type FileMeterSceneData = SceneTimingFields & {
   type: "file-meter";
   /** Typed beside the card (max 9 words). */
@@ -802,6 +812,7 @@ export type ResolvedScene =
   | FileMeterSceneData
   | OrbAgentsSceneData
   | ChecklistSceneData
+  | ShortcutSceneData
   | WordSwapSceneData
   | TileLineSceneData
   | ClipSceneData
