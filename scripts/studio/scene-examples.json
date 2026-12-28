@@ -169,6 +169,15 @@
     "emotion": "crisp",
     "pauseAfterSec": 0.4
   },
+  "shortcut": {
+    "type": "shortcut",
+    "line": "Acme opens from anywhere",
+    "emphasis": ["anywhere"],
+    "keys": ["Ctrl", "K"],
+    "tone": "sky",
+    "emotion": "crisp",
+    "pauseAfterSec": 0.4
+  },
   "word-swap": {
     "type": "word-swap",
     "lead": "Fast, simple and",

@@ -51,6 +51,7 @@ import { TypeSkyScene } from "./scenes/TypeSkyScene";
 import { FileMeterScene } from "./scenes/FileMeterScene";
 import { OrbAgentsScene } from "./scenes/OrbAgentsScene";
 import { ChecklistScene } from "./scenes/ChecklistScene";
+import { ShortcutScene } from "./scenes/ShortcutScene";
 import { WordSwapScene } from "./scenes/WordSwapScene";
 import { RepoScene } from "./scenes/RepoScene";
 import { SkyOpenerScene } from "./scenes/SkyOpenerScene";
@@ -386,6 +387,14 @@ const SceneVisual: React.FC<{
     case "checklist":
       return (
         <ChecklistScene
+          scene={scene}
+          palette={palette}
+          sfxEnabled={sfxEnabled}
+        />
+      );
+    case "shortcut":
+      return (
+        <ShortcutScene
           scene={scene}
           palette={palette}
           sfxEnabled={sfxEnabled}

@@ -86,6 +86,7 @@ const SCENE_TYPES = new Set([
   "file-meter",
   "orb-agents",
   "checklist",
+  "shortcut",
   "word-swap",
   "customizer-split",
   "sky-rail",
@@ -593,6 +594,29 @@ function validateScriptFile(filePath) {
         )
           errors.push(
             `${label} (checklist) 'rows' must be 2 to 5 non-empty strings.`,
+          );
+        break;
+      case "shortcut":
+        if (
+          scene.tone !== undefined &&
+          !["mist", "sky", "paper", "brand"].includes(scene.tone)
+        )
+          errors.push(
+            `${label} (shortcut) 'tone' must be mist, sky, paper or brand.`,
+          );
+        if (
+          typeof scene.line !== "string" ||
+          !scene.line.trim() ||
+          scene.line.trim().split(/\s+/).length > 7
+        )
+          errors.push(`${label} (shortcut) requires 'line': at most 7 words.`);
+        if (
+          !isStringArray(scene.keys) ||
+          scene.keys.length > 4 ||
+          scene.keys.some((k) => k.length > 10)
+        )
+          errors.push(
+            `${label} (shortcut) 'keys' must be 1 to 4 key names of at most 10 characters, one per item: ["Ctrl", "K"].`,
           );
         break;
       case "word-swap":
