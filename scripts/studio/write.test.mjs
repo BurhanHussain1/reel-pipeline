@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { projectDir, writeJSON } from "./project.mjs";
+import { withRetries, write } from "./write.mjs";
+
+test("write saves each answer where the next step reads it, retries a failed call and stops at done", async () => {
+  const slug = `test-write-${process.pid}`;
+  const dir = path.join(projectDir(slug), "write");
+  const steps = [
+    {
+      step: "outline",
+      file: "outline.json",
+      attempt: 1,
+      system: "s",
+      prompt: "p",
+      schema: { type: "object" },
+    },
+    { done: true, plan: "plan.json", problems: [] },
+  ];
+  const steps0 = { ...steps[0] };
+  const calls = [];
+  let fail = 1;
+  try {
+    const done = await write(`Test Write ${process.pid}`, {
+      // the name is made a slug
+      brief: "why do we yawn?",
+      model: "stub",
+      next: (d) => {
+        assert.equal(d, dir);
+        return steps.shift();
+      },
+      ask: async (model, system, prompt, opts) => {
+        calls.push(opts.json);
+        if (fail-- > 0) throw new Error("Ollama crashed");
+        return '{"ok":1}';
+      },
+      sleep: async () => {},
+      log: () => {},
+    });
+    assert.equal(done.done, true);
+    assert.deepEqual(calls, [{ type: "object" }, { type: "object" }]); // the schema is Ollama's format
+    assert.equal(
+      fs.readFileSync(path.join(dir, "outline.json"), "utf8"),
+      '{"ok":1}',
+    );
+    assert.equal(
+      JSON.parse(fs.readFileSync(path.join(dir, "brief.json"), "utf8")).brief,
+      "why do we yawn?",
+    );
+    assert.ok(fs.existsSync(path.join(projectDir(slug), "project.json"))); // a bare brief makes the project
+    const models = [];
+    await write(slug, {
+      model: "other",
+      next: () =>
+        models.length ? { done: true, plan: "p", problems: [] } : steps0,
+      ask: async (model) => models.push(model) && "{}",
+      log: () => {},
+    });
+    assert.deepEqual(models, ["stub"]); // a resumed run keeps the model it started with
+  } finally {
+    fs.rmSync(projectDir(slug), { recursive: true, force: true }); // the test's own scratch project
+  }
+});
+
+test("withRetries gives up after 3 tries and reports the last error", async () => {
+  let n = 0;
+  await assert.rejects(
+    withRetries(
+      async () => {
+        n++;
+        throw new Error(`down ${n}`);
+      },
+      { sleep: async () => {}, log: () => {} },
+    ),
+    /down 3/,
+  );
+  assert.equal(n, 3);
+});
+
+test("write stops on the writer's error (a step failed its checks 3 times)", async () => {
+  await assert.rejects(
+    write(`test-write-err-${process.pid}`, {
+      brief: "x",
+      next: () => ({ error: "script: 3 answers failed" }),
+      log: () => {},
+    }),
+    /3 answers failed/,
+  );
+  fs.rmSync(projectDir(`test-write-err-${process.pid}`), {
+    recursive: true,
+    force: true,
+  });
+});
+
+test("write takes an existing project's format and length; a 4xx is not retried", async () => {
+  const slug = `test-write-proj-${process.pid}`;
+  writeJSON(path.join(projectDir(slug), "project.json"), {
+    slug,
+    product: { url: "", info: "yawning facts" },
+    idea: "why we yawn",
+    format: "16:9",
+    seconds: 20,
+  });
+  let calls = 0;
+  try {
+    await assert.rejects(
+      write(slug, {
+        model: "nope",
+        next: () => ({
+          step: "outline",
+          file: "outline.json",
+          attempt: 1,
+          schema: {},
+        }),
+        ask: async () => {
+          calls++;
+          throw new Error("Ollama HTTP 404: model not found");
+        },
+        log: () => {},
+      }),
+      /404/,
+    );
+    const saved = JSON.parse(
+      fs.readFileSync(
+        path.join(projectDir(slug), "write", "brief.json"),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(
+      [saved.aspect, saved.seconds, saved.brief, calls],
+      ["16:9", 20, "why we yawn\nyawning facts", 1],
+    );
+  } finally {
+    fs.rmSync(projectDir(slug), { recursive: true, force: true }); // the test's own scratch project
+  }
+});
