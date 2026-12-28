@@ -42,6 +42,12 @@ def _in_public(asset: str) -> bool:
     return path.is_relative_to(PUBLIC.resolve()) and path.is_file()
 
 
+def _quote_of(params: dict[str, Any]) -> str:
+    """A type.quote layer's quoteOf, any case ("Person" is a person)."""
+    kind = params.get("quoteOf")
+    return kind.strip().lower() if isinstance(kind, str) else ""
+
+
 def load_plan(data: Any) -> Plan:
     return Plan.model_validate(migrate_plan(data))
 
@@ -111,6 +117,13 @@ def problem_list(plan: Plan, length: bool = True) -> list[Problem]:
             (s.id, "asset-path", f'{s.id}: asset "{x.asset}" is not a file under public/')
             for x in s.layers
             if x.block in NEEDS_ASSET and x.asset.strip() and not _in_public(x.asset)
+        ]
+        problems += [  # a respectful quote always says who or what it quotes
+            (s.id, "quote-source", f"{s.id}: a quote of a {_quote_of(x.params)} needs its source")
+            for x in s.layers
+            if x.block == "type.quote"
+            and _quote_of(x.params) in ("person", "text")
+            and not (isinstance(x.params.get("source"), str) and str(x.params["source"]).strip())
         ]
         if (s.dur_sec is None) == (s.dur_beats is None):
             problems.append((s.id, "length", f"{s.id}: give exactly one of durSec or durBeats"))
