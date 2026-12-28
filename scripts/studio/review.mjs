@@ -9,6 +9,7 @@ import { API_PORT, approveUrl, reviewUrl } from "./config.mjs";
 import path from "node:path";
 import { checkRenderable, screenLeaves } from "./compose.mjs";
 import { freshPreviews, previewKey } from "./preview.mjs";
+import { isPlanProject } from "./planbuild.mjs";
 import { compareToBrief, styleBrief } from "./style.mjs";
 import {
   CATALOG,
@@ -27,6 +28,9 @@ import {
   readJSON,
   status,
 } from "./project.mjs";
+
+/** Where a quiet studio API (started by make) writes its output. */
+const API_LOG = path.join(ROOT, "out", "studio-api.log");
 
 const esc = (s) =>
   String(s ?? "").replace(
@@ -450,7 +454,7 @@ export function openBrowser(url) {
 }
 
 /** Stop the studio API we started, and its Python child (uv doesn't pass a kill on to it on Windows). */
-function stopApi(api) {
+export function stopApi(api) {
   if (api.exitCode !== null) return;
   if (process.platform === "win32")
     spawn("taskkill", ["/PID", String(api.pid), "/T", "/F"], {
@@ -466,27 +470,27 @@ export function approvedNow(dir) {
   return Boolean(sb && approval && approval.hash === storyboardHash(sb));
 }
 
-/**
- * Serve the review page and open it. With `untilApproved`, return once the person approves (polling
- * approval.json, which only the studio API writes), stopping the API if we started it.
- */
-export async function openReview(
-  slug,
-  { log = console.log, untilApproved = false, pollMs = 2000 } = {},
-) {
-  loadProject(slug); // a missing project fails here, not in the browser
-  const url = reviewUrl(slug);
-  const dir = projectDir(slug);
+/** Start the studio API unless it is already up; `exited` settles when the one we started stops (null if not ours). */
+export async function startApi({ log = console.log, quiet = false } = {}) {
   let api = null;
   if (!(await apiUp())) {
     log(
       `[review] Starting the studio API (uv run python -m studio_api.app)  (Ctrl+C to stop)`,
     );
+    let out = "inherit";
+    if (quiet) {
+      // its access log would bury what the terminal shows: it goes to a file, named in any error
+      fs.mkdirSync(path.dirname(API_LOG), { recursive: true });
+      out = fs.openSync(API_LOG, "w"); // this run's output only
+      log(`[review] Studio API log: ${API_LOG}`);
+    }
     api = spawn("uv", ["run", "python", "-m", "studio_api.app"], {
       cwd: ROOT,
-      stdio: "inherit",
+      stdio: ["ignore", out, out],
     });
+    if (quiet) fs.closeSync(out); // the child holds its own copy of the file
   }
+  const seeLog = quiet && api ? ` (see ${API_LOG})` : "";
   const exited = api
     ? new Promise((resolve, reject) => {
         api.on("error", () =>
@@ -499,13 +503,45 @@ export async function openReview(
         // Ctrl+C stops both; any other non-zero exit is a failed start (e.g. port 4318 taken).
         api.on("exit", (code, signal) =>
           code && signal !== "SIGINT"
-            ? reject(new Error(`the studio API exited with code ${code}`))
+            ? reject(
+                new Error(`the studio API exited with code ${code}${seeLog}`),
+              )
             : resolve("exited"),
         );
       })
     : null;
-  for (let i = 0; i < 60 && !(await apiUp()); i++)
+  // a start failure is handled where `exited` is awaited; this only stops Node crashing on it in between
+  exited?.catch(() => {});
+  // an API that dies at once fails now, with its exit code, not after the whole wait
+  for (let i = 0; i < 60 && api?.exitCode == null && !(await apiUp()); i++)
     await new Promise((r) => setTimeout(r, 500));
+  if (quiet && api?.exitCode != null) await exited;
+  if (quiet && !(await apiUp())) {
+    if (api) stopApi(api);
+    throw new Error(
+      `the studio API did not answer on port ${API_PORT} within 30 s${seeLog}`,
+    );
+  }
+  return { api, exited };
+}
+
+/** The page a person reviews a project on: a plan project has no review page, its shots are read and approved
+ * on the approve page. */
+export const pageFor = (slug, dir) =>
+  isPlanProject(dir) ? approveUrl(slug) : reviewUrl(slug);
+
+/**
+ * Serve the review page and open it. With `untilApproved`, return once the person approves (polling
+ * approval.json, which only the studio API writes), stopping the API if we started it.
+ */
+export async function openReview(
+  slug,
+  { log = console.log, untilApproved = false, pollMs = 2000 } = {},
+) {
+  loadProject(slug); // a missing project fails here, not in the browser
+  const dir = projectDir(slug);
+  const url = pageFor(slug, dir);
+  const { api, exited } = await startApi({ log });
   log(`[review] Open ${url}`);
   openBrowser(url);
   if (!untilApproved) return exited ?? undefined;
