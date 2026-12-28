@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 from test_plan import plan  # pytest puts tests/ on sys.path
 
 from studio_api.app import create_app
@@ -92,7 +93,13 @@ def test_the_approve_page_shows_the_shots_and_approves(service: Service) -> None
     client = TestClient(create_app(service, TOKEN), base_url=BASE)
     page = client.get(f"/approve/{P}").text
     h = service.get_plan(P).hash
-    assert h in page and "<td>s1</td>" in page and "legacy." in page and ">Approve plan</button>" in page
+    assert (
+        h in page
+        and "<td>s1</td>" in page
+        and "legacy." in page
+        and ">Approve plan</button>" in page
+        and "read them yourself" in page
+    )
     assert '<button id="ok" onclick="approve()" >' in page
     assert client.post(f"/api/projects/{P}/request-approval", headers=PAGE).status_code == 200
     r = client.post(f"/api/projects/{P}/approve", content=json.dumps({"hash": h}), headers=PAGE)
@@ -133,3 +140,53 @@ def test_a_plan_with_nan_is_invalid_and_voids_an_approval(service: Service, numb
     with pytest.raises(StudioError) as e:
         service.get_plan(P)
     assert e.value.code == "INVALID" and service.store.state(P) == ProjectState.IN_REVIEW
+
+
+SAY = {"op": "set", "shot": "s1", "field": "say", "value": "Two days on one charge."}
+
+
+def test_edit_plan_writes_logs_and_voids_an_approval(service: Service) -> None:
+    service.request_approval(P, "agent", "mcp")
+    h = service.get_plan(P).hash
+    service.approve(P, h, "", "human", "http")
+    r = service.edit_plan(P, [SAY], h, "agent", "mcp")
+    assert r.state == ProjectState.IN_REVIEW and r.hash == service.get_plan(P).hash != h
+    assert service.get_plan(P).plan["shots"][0]["say"] == SAY["value"]
+    last = service.store.events(P)[-1]
+    assert (last.command, last.payload["replaced"], last.payload["ops"]) == ("edit_storyboard", h, [SAY])
+
+
+@pytest.mark.parametrize(
+    ("ops", "seen", "code"),
+    [([SAY], "0" * 16, "STALE"), ([{"op": "remove", "shot": "nope"}], None, "INVALID")],
+)
+def test_a_refused_edit_writes_nothing(service: Service, ops: list[Any], seen: str | None, code: str) -> None:
+    before = (service.root / P / "plan.json").read_bytes()
+    with pytest.raises(StudioError) as e:
+        service.edit_plan(P, ops, seen or service.get_plan(P).hash, "agent", "mcp")
+    assert e.value.code == code and (service.root / P / "plan.json").read_bytes() == before
+
+
+def test_the_plan_routes_read_and_edit(service: Service) -> None:
+    client = TestClient(create_app(service, TOKEN), base_url=BASE)
+    view = client.get(f"/api/projects/{P}/plan").json()
+    r = client.post(f"/api/projects/{P}/plan", json={"ops": [SAY], "hash": view["hash"]})
+    assert r.status_code == 200 and r.json()["state"] == "drafting"
+    assert client.get(f"/api/projects/{P}/plan").json()["plan"]["shots"][0]["say"] == SAY["value"]
+    assert (
+        client.post(f"/api/projects/{P}/plan", json={"ops": [SAY], "hash": view["hash"]}).status_code == 409
+    )
+    bad = {"ops": [{"op": "remove", "shot": "nope"}], "hash": service.get_plan(P).hash}
+    assert client.post(f"/api/projects/{P}/plan", json=bad).status_code == 400
+
+
+def test_an_agent_edits_the_plan_over_mcp(service: Service) -> None:
+    async def go() -> Any:
+        async with Client(create_server(service)) as client:
+            h = (await client.call_tool("get_plan", {"slug": P})).structured_content["hash"]
+            done = await client.call_tool("edit_plan", {"slug": P, "ops": [SAY], "plan_hash": h})
+            with pytest.raises(ToolError, match="STALE"):
+                await client.call_tool("edit_plan", {"slug": P, "ops": [SAY], "plan_hash": h})
+            return done.structured_content
+
+    assert asyncio.run(go())["hash"] == service.get_plan(P).hash
